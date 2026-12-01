@@ -161,6 +161,24 @@ egress_fresh() {
   fi
 }
 
+# --- egress failure stages --------------------------------------------------------------
+# Where each egress scenario's login fails, recorded in its answer key:
+# "discovery" (the app can't fetch Keycloak's discovery document when Log in is
+# clicked, before the browser reaches Keycloak) or "token exchange" (back from
+# Keycloak with a code, the app can't redeem it). The builder reads the stage
+# from the egress app's log and stops if it isn't the one expected here.
+declare -A EGRESS_STAGE=(
+  [proxy-auth-required]="token exchange"
+  [proxy-bypass]="discovery"
+  [proxy-policy-block]="discovery"
+  [proxy-tls-interception]="discovery"
+)
+egress_stage_seen() { # <raw egress log>
+  if grep -qE '"GET /login HTTP/[0-9.]+" 502 ' "$1"; then echo discovery
+  elif grep -qE '"GET /auth/callback\?[^"]* HTTP/[0-9.]+" 502 ' "$1"; then echo "token exchange"
+  else echo none; fi
+}
+
 # --- recent changes: snapshots before and after the break ---------------------------
 # One file per object, one setting per line, comments and blank lines dropped,
 # volatile values (timestamps, counters other than failures) left out.
@@ -422,6 +440,12 @@ capture() { # <name>  (healthy, or a scenario)
         --arg since "$since" --arg end "$(iso "$end_at")" \
         '{id: $id, login_at: $login_at, end_at: $end_at, app: $app, since: $since, end: $end}' >"$dir/meta.json"
   write_commands "$dir" "$since" "$app" "$user" "$until"
+  STAGE=""
+  if [[ -n "${EGRESS_STAGE[$name]:-}" ]]; then
+    STAGE="$(egress_stage_seen "$dir/logs/oidc-rp-egress.log")"
+    [[ "$STAGE" == "${EGRESS_STAGE[$name]}" ]] \
+      || die "$name: the login failed at $STAGE, not ${EGRESS_STAGE[$name]} as expected; no pack"
+  fi
   if [[ "$name" != healthy ]]; then
     "$LAB_ROOT/scripts/fix.sh" "$name" >"$dir/fix.log" 2>&1 || { tail -n 20 "$dir/fix.log" >&2; die "could not fix $name"; }
   fi
@@ -457,8 +481,10 @@ write_answer() { # <id> <scenario>
     f && h != "" && $0 == "**" h "**"{on=1; next} f && on && /^1\. /{sub(/^1\. /, ""); print; exit}' "$LAB_ROOT/$SCENARIO_RUNBOOK")"
   [[ -n "$fixstep" ]] || warn "$2: no numbered first fix step in $SCENARIO_RUNBOOK; the answer key's first_step is empty"
   jq -n --arg id "$1" --arg scenario "$2" --arg runbook "$SCENARIO_RUNBOOK" --arg summary "$SCENARIO_SUMMARY" \
-        --arg cmd "scripts/fix.sh $2" --arg step "$fixstep" \
-        '{id: $id, scenario: $scenario, runbook: $runbook, summary: $summary, fix: {command: $cmd, first_step: $step}}' \
+        --arg cmd "scripts/fix.sh $2" --arg step "$fixstep" --arg stage "$STAGE" \
+        '{id: $id, scenario: $scenario, runbook: $runbook, summary: $summary}
+         + (if $stage != "" then {failure_stage: $stage} else {} end)
+         + {fix: {command: $cmd, first_step: $step}}' \
     >"$ANSWERS/$1.json"
 }
 

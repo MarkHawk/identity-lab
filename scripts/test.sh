@@ -798,6 +798,25 @@ evidence_packs_nginx_levels() {
   echo "$n nginx error-log line(s) with the wrong severity"
   (( n == 0 ))
 }
+# evidence_packs_egress_stages -- each egress scenario's answer key says where
+# its login fails (failure_stage: discovery or token exchange), and no other
+# scenario's does.
+# shellcheck disable=SC2329  # invoked indirectly: check "<name>" evidence_packs_egress_stages
+evidence_packs_egress_stages() {
+  local f scn stage bad=0 n=0
+  for f in "$PACKS_DIR"/answers/*.json; do
+    scn="$(jq -r .scenario "$f")" stage="$(jq -r '.failure_stage // ""' "$f")"
+    load_scenario "$scn"
+    if [[ "$SCENARIO_APP" == oidc-egress ]]; then
+      n=$((n + 1)); echo "  $scn: ${stage:-(none)}"
+      [[ "$stage" == discovery || "$stage" == "token exchange" ]] || bad=$((bad + 1))
+    elif [[ -n "$stage" ]]; then
+      echo "  $scn: has a failure_stage, but is not an egress scenario"; bad=$((bad + 1))
+    fi
+  done
+  echo "$n egress answer key(s): $bad without a valid failure_stage, or with one they shouldn't have"
+  (( n > 0 && bad == 0 ))
+}
 # shellcheck disable=SC2329  # invoked indirectly: check "<name>" evidence_packs_hide_answers
 evidence_packs_hide_answers() {
   local f name hits=0 found
@@ -1015,6 +1034,7 @@ check "packs: no pack names its scenario, runbook, fix or summary" evidence_pack
 check "packs: no pack holds the lab's state-detection probe traffic (idlab-status or curl user agents)" evidence_packs_no_probes
 check "packs: no pack shows the browser's HeadlessChrome user agent" evidence_packs_no_headless
 check "packs: nginx error-log lines are rated by their level ([error] error, [warn] warning)" evidence_packs_nginx_levels
+check "packs: each egress scenario's answer key says where its login fails (discovery or token exchange)" evidence_packs_egress_stages
 check "packs: every pack has the format, every tool and valid severities, and an answer key" \
   python3 -I "$LAB_ROOT/tests/packs.py" validate "$PACKS_DIR/packs" "$PACKS_DIR/answers"
 check "packs: the time normaliser shifts every format the lab prints by the same delta (self-test)" \
