@@ -37,63 +37,63 @@
      "severity": "normal"
     },
     {
-     "text": "api               running   Up 45 hours (healthy)",
+     "text": "api               running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "authenticator     running   Up 45 hours (healthy)",
+     "text": "authenticator     running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "keycloak          running   Up 44 hours (healthy)",
+     "text": "keycloak          running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "ldap              running   Up 45 hours (healthy)",
+     "text": "ldap              running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "nas               running   Up 45 hours (healthy)",
+     "text": "nas               running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "oidc-rp           running   Up 20 hours (healthy)",
+     "text": "oidc-rp           running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "oidc-rp-edge      running   Up 20 hours (healthy)",
+     "text": "oidc-rp-edge      running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "oidc-rp-egress    running   Up 2 minutes (healthy)",
+     "text": "oidc-rp-egress    running   Up 54 seconds (healthy)",
      "severity": "normal"
     },
     {
-     "text": "oidc-rp-proxied   running   Up 20 hours (healthy)",
+     "text": "oidc-rp-proxied   running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "postgres          running   Up 45 hours (healthy)",
+     "text": "postgres          running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "proxy             running   Up 20 hours (healthy)",
+     "text": "proxy             running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "radius            running   Up 43 hours (healthy)",
+     "text": "radius            running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "saml-sp           running   Up 20 hours (healthy)",
+     "text": "saml-sp           running   Up 56 minutes (healthy)",
      "severity": "normal"
     },
     {
-     "text": "saml-sp-proxied   running   Up 20 hours (healthy)",
+     "text": "saml-sp-proxied   running   Up About an hour (healthy)",
      "severity": "normal"
     },
     {
-     "text": "squid             running   Up 19 hours (healthy)",
+     "text": "squid             running   Up About an hour (healthy)",
      "severity": "normal"
     }
    ],
@@ -102,10 +102,58 @@
   {
    "tool": "logs-keycloak",
    "title": "Keycloak log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z keycloak",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z keycloak",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:49.928Z 2026-06-14 02:13:49,928 INFO  [org.keycloak.events] (executor-thread-4) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"https://lab.example:8181/saml/metadata\", userId=\"<user:judy>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"saml\", redirect_uri=\"https://lab.example:8181/saml/acs\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"judy\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.606Z 2026-06-14 02:13:51,606 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-3>\", username=\"kevin\", response_mode=\"query\", authSessionParentId=\"<id-3>\", authSessionTabId=\"<id-4>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.624Z 2026-06-14 02:13:51,624 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"192.0.2.15\", token_id=\"<id-5>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-6>\", code_id=\"<id-3>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.632Z 2026-06-14 02:13:51,632 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"kevin\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.097Z 2026-06-14 02:13:53,097 INFO  [org.keycloak.events] (executor-thread-1) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8186/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-7>\", username=\"judy\", response_mode=\"query\", authSessionParentId=\"<id-7>\", authSessionTabId=\"<id-8>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.128Z 2026-06-14 02:13:53,128 INFO  [org.keycloak.events] (executor-thread-9) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"192.0.2.26\", token_id=\"<id-9>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-10>\", code_id=\"<id-7>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.161Z 2026-06-14 02:13:53,160 INFO  [org.keycloak.events] (executor-thread-22) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"192.0.2.26\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"judy\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.543Z 2026-06-14 02:13:54,543 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-11>\", username=\"judy\", response_mode=\"query\", authSessionParentId=\"<id-11>\", authSessionTabId=\"<id-12>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.562Z 2026-06-14 02:13:54,561 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"192.0.2.15\", token_id=\"<id-13>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-14>\", code_id=\"<id-11>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.572Z 2026-06-14 02:13:54,571 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"judy\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.110Z 2026-06-14 02:13:57,110 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-15>\", username=\"laura\", response_mode=\"query\", authSessionParentId=\"<id-15>\", authSessionTabId=\"<id-16>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.154Z 2026-06-14 02:13:57,154 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"192.0.2.15\", token_id=\"<id-17>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-18>\", code_id=\"<id-15>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.175Z 2026-06-14 02:13:57,175 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"laura\"",
      "severity": "normal"
     }
    ],
@@ -114,10 +162,58 @@
   {
    "tool": "keycloak-events",
    "title": "Keycloak events",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z keycloak | grep org.keycloak.events",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z keycloak | grep org.keycloak.events",
    "lines": [
     {
-     "text": "(no events in this window)",
+     "text": "2026-06-14T02:13:49.928Z 2026-06-14 02:13:49,928 INFO  [org.keycloak.events] (executor-thread-4) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"https://lab.example:8181/saml/metadata\", userId=\"<user:judy>\", sessionId=\"<id-1>\", ipAddress=\"198.51.100.1\", auth_method=\"saml\", redirect_uri=\"https://lab.example:8181/saml/acs\", consent=\"no_consent_required\", code_id=\"<id-1>\", username=\"judy\", authSessionParentId=\"<id-1>\", authSessionTabId=\"<id-2>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.606Z 2026-06-14 02:13:51,606 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-3>\", username=\"kevin\", response_mode=\"query\", authSessionParentId=\"<id-3>\", authSessionTabId=\"<id-4>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.624Z 2026-06-14 02:13:51,624 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"192.0.2.15\", token_id=\"<id-5>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-6>\", code_id=\"<id-3>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.632Z 2026-06-14 02:13:51,632 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:kevin>\", sessionId=\"<id-3>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"kevin\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.097Z 2026-06-14 02:13:53,097 INFO  [org.keycloak.events] (executor-thread-1) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8186/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-7>\", username=\"judy\", response_mode=\"query\", authSessionParentId=\"<id-7>\", authSessionTabId=\"<id-8>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.128Z 2026-06-14 02:13:53,128 INFO  [org.keycloak.events] (executor-thread-9) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"192.0.2.26\", token_id=\"<id-9>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-10>\", code_id=\"<id-7>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.161Z 2026-06-14 02:13:53,160 INFO  [org.keycloak.events] (executor-thread-22) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp-egress\", userId=\"<user:judy>\", sessionId=\"<id-7>\", ipAddress=\"192.0.2.26\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"judy\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.543Z 2026-06-14 02:13:54,543 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-11>\", username=\"judy\", response_mode=\"query\", authSessionParentId=\"<id-11>\", authSessionTabId=\"<id-12>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.562Z 2026-06-14 02:13:54,561 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"192.0.2.15\", token_id=\"<id-13>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-14>\", code_id=\"<id-11>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.572Z 2026-06-14 02:13:54,571 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:judy>\", sessionId=\"<id-11>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"judy\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.110Z 2026-06-14 02:13:57,110 INFO  [org.keycloak.events] (executor-thread-3) type=\"LOGIN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"198.51.100.1\", auth_method=\"openid-connect\", auth_type=\"code\", response_type=\"code\", redirect_uri=\"https://lab.example:8182/auth/callback\", consent=\"no_consent_required\", code_id=\"<id-15>\", username=\"laura\", response_mode=\"query\", authSessionParentId=\"<id-15>\", authSessionTabId=\"<id-16>\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.154Z 2026-06-14 02:13:57,154 INFO  [org.keycloak.events] (executor-thread-21) type=\"CODE_TO_TOKEN\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"192.0.2.15\", token_id=\"<id-17>\", grant_type=\"authorization_code\", refresh_token_type=\"Refresh\", scope=\"openid profile email\", refresh_token_id=\"<id-18>\", code_id=\"<id-15>\", client_auth_method=\"client-secret\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.175Z 2026-06-14 02:13:57,175 INFO  [org.keycloak.events] (executor-thread-18) type=\"USER_INFO_REQUEST\", realmId=\"<realm:idlab>\", realmName=\"idlab\", clientId=\"oidc-rp\", userId=\"<user:laura>\", sessionId=\"<id-15>\", ipAddress=\"192.0.2.15\", auth_method=\"validate_access_token\", signature_required=\"false\", username=\"laura\"",
      "severity": "normal"
     }
    ],
@@ -126,10 +222,122 @@
   {
    "tool": "logs-ldap",
    "title": "OpenLDAP log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z ldap",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z ldap",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:57.011Z 6a2e0e66.00aadb26 0x7f3a2b7fe6c0 conn=1001 fd=13 ACCEPT from IP=192.0.2.11:40001 (IP=0.0.0.0:1636)",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.055Z 6a2e0e66.03470274 0x7f3a2b7fe6c0 conn=1001 fd=13 TLS established tls_ssf=256 ssf=256 tls_proto=TLSv1.3 tls_cipher=TLS_AES_256_GCM_SHA384",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.055Z 6a2e0e66.034bd769 0x7f3a2c7fe6c0 conn=1001 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" method=128",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.055Z 6a2e0e66.034dd818 0x7f3a2c7fe6c0 conn=1001 op=0 BIND dn=\"cn=keycloak-svc,ou=services,dc=idlab,dc=example\" mech=SIMPLE bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.055Z 6a2e0e66.034fc2fe 0x7f3a2c7fe6c0 conn=1001 op=0 RESULT tag=97 err=0 qtime=0.000023 etime=0.000303 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.056Z 6a2e0e66.0359ed1a 0x7f3a2d7fe6c0 conn=1001 op=1 SRCH base=\"ou=people,dc=idlab,dc=example\" scope=1 deref=3 filter=\"(entryUUID=<id-19>)\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.056Z 6a2e0e66.035aeb18 0x7f3a2d7fe6c0 conn=1001 op=1 SRCH attr=entryUUID uid mail givenName sn pwdChangedTime objectclass",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.056Z 6a2e0e66.035ddd4b 0x7f3a2d7fe6c0 conn=1001 op=1 SEARCH RESULT tag=101 err=0 qtime=0.000043 etime=0.000334 nentries=1 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.057Z 6a2e0e66.036689be 0x7f3a2b7fe6c0 conn=1001 op=2 UNBIND",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.057Z 6a2e0e66.036a3911 0x7f3a2b7fe6c0 conn=1001 fd=13 closed",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.057Z 6a2e0e66.03720a3d 0x7f3a2c7fe6c0 conn=1002 fd=13 ACCEPT from IP=192.0.2.11:40002 (IP=0.0.0.0:1636)",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.103Z 6a2e0e66.0622ae01 0x7f3a2c7fe6c0 conn=1002 fd=13 TLS established tls_ssf=256 ssf=256 tls_proto=TLSv1.3 tls_cipher=TLS_AES_256_GCM_SHA384",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.103Z 6a2e0e66.062a3139 0x7f3a2d7fe6c0 conn=1002 op=0 BIND dn=\"uid=laura,ou=people,dc=idlab,dc=example\" method=128",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.103Z 6a2e0e66.062c5a49 0x7f3a2d7fe6c0 conn=1002 op=0 BIND dn=\"uid=laura,ou=people,dc=idlab,dc=example\" mech=SIMPLE bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.104Z 6a2e0e66.06329936 0x7f3a2d7fe6c0 conn=1002 op=0 RESULT tag=97 err=0 qtime=0.000033 etime=0.000613 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.105Z 6a2e0e66.063c1ec2 0x7f3a2b7fe6c0 conn=1002 op=1 UNBIND",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.105Z 6a2e0e66.06414541 0x7f3a2b7fe6c0 conn=1002 fd=13 closed",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.01471768 0x7f3a2c7fe6c0 conn=1003 op=1 SRCH base=\"ou=people,dc=idlab,dc=example\" scope=1 deref=0 filter=\"(uid=mike)\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.0149d2f5 0x7f3a2c7fe6c0 conn=1003 op=1 SEARCH RESULT tag=101 err=0 qtime=0.000015 etime=0.000211 nentries=1 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.014bb35e 0x7f3a2d7fe6c0 conn=1004 op=1 BIND anonymous mech=implicit bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.014c90a0 0x7f3a2d7fe6c0 conn=1004 op=1 BIND dn=\"cn=radius-svc,ou=services,dc=idlab,dc=example\" method=128",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.014d4ff2 0x7f3a2d7fe6c0 conn=1004 op=1 BIND dn=\"cn=radius-svc,ou=services,dc=idlab,dc=example\" mech=SIMPLE bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.021Z 6a2e0e67.014e34d0 0x7f3a2d7fe6c0 conn=1004 op=1 RESULT tag=97 err=0 qtime=0.000012 etime=0.000176 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.01503bd0 0x7f3a2b7fe6c0 conn=1004 op=2 SRCH base=\"ou=radius,dc=idlab,dc=example\" scope=1 deref=0 filter=\"(&(cn=mfa-required)(objectClass=groupOfNames)(member=uid=mike,ou=people,dc=idlab,dc=example))\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.015182af 0x7f3a2b7fe6c0 conn=1004 op=2 SEARCH RESULT tag=101 err=0 qtime=0.000012 etime=0.000116 nentries=0 text=",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.01533b03 0x7f3a2c7fe6c0 conn=1003 op=2 BIND anonymous mech=implicit bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.0153d380 0x7f3a2c7fe6c0 conn=1003 op=2 BIND dn=\"uid=mike,ou=people,dc=idlab,dc=example\" method=128",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.015454ec 0x7f3a2c7fe6c0 conn=1003 op=2 BIND dn=\"uid=mike,ou=people,dc=idlab,dc=example\" mech=SIMPLE bind_ssf=0 ssf=256",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:58.022Z 6a2e0e67.01552aed 0x7f3a2c7fe6c0 conn=1003 op=2 RESULT tag=97 err=0 qtime=0.000011 etime=0.000138 text=",
      "severity": "normal"
     }
    ],
@@ -138,10 +346,10 @@
   {
    "tool": "logs-radius",
    "title": "FreeRADIUS log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z radius",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z radius",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:58.022Z Sun Jun 14 02:13:58 2026 : Auth: (0) Login OK: [mike] (from client nas port 0)",
      "severity": "normal"
     }
    ],
@@ -150,114 +358,126 @@
   {
    "tool": "logs-proxy",
    "title": "Reverse proxy (nginx) log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z proxy",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z proxy",
    "lines": [
     {
-     "text": "2026-06-14T02:13:53.718Z 2026/06/14 02:13:53 [notice] 1#1: signal 1 (SIGHUP) received from 83011, reconfiguring",
+     "text": "2026-06-14T02:13:43.086Z 2026/06/14 02:13:43 [notice] 1#1: signal 1 (SIGHUP) received from 6869, reconfiguring",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.719Z 2026/06/14 02:13:53 [notice] 1#1: reconfiguring",
+     "text": "2026-06-14T02:13:43.087Z 2026/06/14 02:13:43 [notice] 1#1: reconfiguring",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.723Z 2026/06/14 02:13:53 [notice] 1#1: using the \"epoll\" event method",
+     "text": "2026-06-14T02:13:43.090Z 2026/06/14 02:13:43 [notice] 1#1: using the \"epoll\" event method",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.724Z 2026/06/14 02:13:53 [notice] 1#1: start worker processes",
+     "text": "2026-06-14T02:13:43.093Z 2026/06/14 02:13:43 [notice] 1#1: start worker processes",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.725Z 2026/06/14 02:13:53 [notice] 1#1: start worker process 83012",
+     "text": "2026-06-14T02:13:43.094Z 2026/06/14 02:13:43 [notice] 1#1: start worker process 6870",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.825Z 2026/06/14 02:13:53 [notice] 82962#82962: gracefully shutting down",
+     "text": "2026-06-14T02:13:43.193Z 2026/06/14 02:13:43 [notice] 31#31: gracefully shutting down",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.827Z 2026/06/14 02:13:53 [notice] 82962#82962: exiting",
+     "text": "2026-06-14T02:13:43.195Z 2026/06/14 02:13:43 [notice] 31#31: exiting",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.829Z 2026/06/14 02:13:53 [notice] 82962#82962: exit",
+     "text": "2026-06-14T02:13:43.197Z 2026/06/14 02:13:43 [notice] 31#31: exit",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.846Z 2026/06/14 02:13:53 [notice] 1#1: signal 17 (SIGCHLD) received from 82962",
+     "text": "2026-06-14T02:13:43.214Z 2026/06/14 02:13:43 [notice] 1#1: signal 17 (SIGCHLD) received from 6791",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.848Z 2026/06/14 02:13:53 [notice] 1#1: worker process 82962 exited with code 0",
+     "text": "2026-06-14T02:13:43.217Z 2026/06/14 02:13:43 [notice] 1#1: worker process 6791 exited with code 0",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:53.850Z 2026/06/14 02:13:53 [notice] 1#1: signal 29 (SIGIO) received",
+     "text": "2026-06-14T02:13:43.219Z 2026/06/14 02:13:43 [notice] 1#1: signal 29 (SIGIO) received",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:54.977Z 2026/06/14 02:13:54 [notice] 1#1: signal 1 (SIGHUP) received from 83020, reconfiguring",
+     "text": "2026-06-14T02:13:44.427Z 2026/06/14 02:13:44 [notice] 1#1: signal 1 (SIGHUP) received from 6878, reconfiguring",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:54.977Z 2026/06/14 02:13:54 [notice] 1#1: reconfiguring",
+     "text": "2026-06-14T02:13:44.428Z 2026/06/14 02:13:44 [notice] 1#1: reconfiguring",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:54.983Z 2026/06/14 02:13:54 [notice] 1#1: using the \"epoll\" event method",
+     "text": "2026-06-14T02:13:44.431Z 2026/06/14 02:13:44 [notice] 1#1: using the \"epoll\" event method",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:54.983Z 2026/06/14 02:13:54 [notice] 1#1: start worker processes",
+     "text": "2026-06-14T02:13:44.432Z 2026/06/14 02:13:44 [notice] 1#1: start worker processes",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:54.983Z 2026/06/14 02:13:54 [notice] 1#1: start worker process 83021",
+     "text": "2026-06-14T02:13:44.433Z 2026/06/14 02:13:44 [notice] 1#1: start worker process 6879",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.084Z 2026/06/14 02:13:55 [notice] 83012#83012: gracefully shutting down",
+     "text": "2026-06-14T02:13:44.535Z 2026/06/14 02:13:44 [notice] 32#32: gracefully shutting down",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.086Z 2026/06/14 02:13:55 [notice] 83012#83012: exiting",
+     "text": "2026-06-14T02:13:44.537Z 2026/06/14 02:13:44 [notice] 32#32: exiting",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.088Z 2026/06/14 02:13:55 [notice] 83012#83012: exit",
+     "text": "2026-06-14T02:13:44.540Z 2026/06/14 02:13:44 [notice] 32#32: exit",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.108Z 2026/06/14 02:13:55 [notice] 1#1: signal 17 (SIGCHLD) received from 83012",
+     "text": "2026-06-14T02:13:44.557Z 2026/06/14 02:13:44 [notice] 1#1: signal 17 (SIGCHLD) received from 6870",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.110Z 2026/06/14 02:13:55 [notice] 1#1: worker process 83012 exited with code 0",
+     "text": "2026-06-14T02:13:44.560Z 2026/06/14 02:13:44 [notice] 1#1: worker process 6870 exited with code 0",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:13:55.112Z 2026/06/14 02:13:55 [notice] 1#1: signal 29 (SIGIO) received",
+     "text": "2026-06-14T02:13:44.562Z 2026/06/14 02:13:44 [notice] 1#1: signal 29 (SIGIO) received",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.869Z 198.51.100.4 \"GET / HTTP/1.1\" 200 2548 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=200 request_time=0.006 upstream_time=0.006",
+     "text": "2026-06-14T02:13:55.793Z 2026/06/14 02:13:55 [info] 33#33: *1 client closed connection while waiting for request, client: 198.51.100.250, server: 0.0.0.0:8189",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.966Z 198.51.100.4 \"GET /login HTTP/1.1\" 302 943 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=302 request_time=0.002 upstream_time=0.002",
+     "text": "2026-06-14T02:13:55.806Z 198.51.100.250 \"GET / HTTP/1.1\" 200 103 host=lab.example:8189 client_dn=\"CN=warehouse-sync\" client_not_after=\"Jul 16 01:10:10 2027 GMT\" ssl_client_verify=SUCCESS",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.981Z 198.51.100.4 \"GET /realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256 HTTP/1.1\" 200 6909 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=200 request_time=0.010 upstream_time=0.010",
+     "text": "2026-06-14T02:13:55.970Z 2026/06/14 02:13:55 [info] 33#33: *2 client 198.51.100.250 closed keepalive connection",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:01.328Z 2026/06/14 02:14:01 [error] 83021#83021: *14146 limiting requests, excess: 0.965 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\"",
+     "text": "2026-06-14T02:14:00.685Z 198.51.100.4 \"GET / HTTP/1.1\" 200 2548 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=200 request_time=0.006 upstream_time=0.006",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:14:00.764Z 198.51.100.4 \"GET /login HTTP/1.1\" 302 943 host=lab.example:8185 upstream=192.0.2.19:8182 upstream_status=302 request_time=0.003 upstream_time=0.003",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:14:00.778Z 198.51.100.4 \"GET /realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256 HTTP/1.1\" 200 6909 host=lab.example:8183 upstream=192.0.2.12:8180 upstream_status=200 request_time=0.007 upstream_time=0.007",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:14:01.073Z 2026/06/14 02:14:01 [error] 33#33: *3 limiting requests, excess: 0.970 by zone \"kc_login\", client: 198.51.100.4, server: , request: \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\", host: \"lab.example:8183\"",
      "severity": "error"
     },
     {
-     "text": "2026-06-14T02:14:01.329Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-",
+     "text": "2026-06-14T02:14:01.073Z 198.51.100.4 \"POST /realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** HTTP/1.1\" 429 564 host=lab.example:8183 upstream=- upstream_status=- request_time=0.000 upstream_time=-",
      "severity": "warning"
     }
    ],
@@ -266,10 +486,22 @@
   {
    "tool": "logs-squid",
    "title": "Egress proxy (Squid) log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z squid",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z squid",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:52.724Z 1781403233.670      7 192.0.2.17 TCP_TUNNEL/200 9948 CONNECT keycloak:8180 - HIER_DIRECT/192.0.2.11 -",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.130Z 1781403234.076     20 192.0.2.17 TCP_TUNNEL/200 7013 CONNECT keycloak:8180 - HIER_DIRECT/192.0.2.11 -",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.145Z 1781403234.091     12 192.0.2.17 TCP_TUNNEL/200 6606 CONNECT keycloak:8180 - HIER_DIRECT/192.0.2.11 -",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.162Z 1781403234.108     10 192.0.2.17 TCP_TUNNEL/200 3640 CONNECT keycloak:8180 - HIER_DIRECT/192.0.2.11 -",
      "severity": "normal"
     }
    ],
@@ -278,10 +510,30 @@
   {
    "tool": "logs-saml-sp",
    "title": "SAML app log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z saml-sp",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z saml-sp",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:49.486Z 198.51.100.1 - - [14/Jun/2026:02:13:49 +0000] \"GET / HTTP/1.1\" 200 2641 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:49.583Z 2026-06-14 02:13:49,583 INFO saml-sp event=saml_authn_request request_id=ONELOGIN_<id-21> user_agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36'",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:49.584Z 198.51.100.1 - - [14/Jun/2026:02:13:49 +0000] \"GET /login HTTP/1.1\" 302 2505 \"https://lab.example:8181/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:50.054Z 2026-06-14 02:13:50,053 INFO saml-sp event=saml_login_ok name_id=judy@idlab.example assertion_id=ID_<id-22>",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:50.055Z 198.51.100.1 - - [14/Jun/2026:02:13:50 +0000] \"POST /saml/acs HTTP/1.1\" 302 199 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:50.059Z 198.51.100.1 - - [14/Jun/2026:02:13:50 +0000] \"GET /debug HTTP/1.1\" 200 15807 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
      "severity": "normal"
     }
    ],
@@ -290,7 +542,7 @@
   {
    "tool": "logs-saml-sp-proxied",
    "title": "SAML app log (behind the proxy)",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z saml-sp-proxied",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z saml-sp-proxied",
    "lines": [
     {
      "text": "(nothing logged in this window)",
@@ -302,10 +554,90 @@
   {
    "tool": "logs-oidc-rp",
    "title": "OIDC app log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z oidc-rp",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z oidc-rp",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:51.120Z 198.51.100.1 - - [14/Jun/2026:02:13:51 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.211Z 2026-06-14 02:13:51,211 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.213Z 198.51.100.1 - - [14/Jun/2026:02:13:51 +0000] \"GET /login HTTP/1.1\" 302 927 \"https://lab.example:8182/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.634Z 2026-06-14 02:13:51,633 INFO oidc-rp event=oidc_login_ok sub=<user:kevin> preferred_username=kevin email=kevin@idlab.example iss=https://lab.example:8180/realms/idlab elapsed=0.02s",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.634Z 198.51.100.1 - - [14/Jun/2026:02:13:51 +0000] \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8180%2Frealms%2Fidlab&code=*** HTTP/1.1\" 302 199 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:51.638Z 198.51.100.1 - - [14/Jun/2026:02:13:51 +0000] \"GET /debug HTTP/1.1\" 200 7933 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.123Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.213Z 2026-06-14 02:13:54,212 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.214Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"GET /login HTTP/1.1\" 302 927 \"https://lab.example:8182/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.572Z 2026-06-14 02:13:54,572 INFO oidc-rp event=oidc_login_ok sub=<user:judy> preferred_username=judy email=judy@idlab.example iss=https://lab.example:8180/realms/idlab elapsed=0.02s",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.573Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8180%2Frealms%2Fidlab&code=*** HTTP/1.1\" 302 199 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.579Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"GET /debug HTTP/1.1\" 200 7928 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.696Z 2026-06-14 02:13:54,696 INFO oidc-rp event=api_call url=https://api:8188/v1/whoami status=200 www_authenticate=-",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.698Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"POST /api/call HTTP/1.1\" 302 207 \"https://lab.example:8182/debug\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.703Z 198.51.100.1 - - [14/Jun/2026:02:13:54 +0000] \"GET /debug HTTP/1.1\" 200 8365 \"https://lab.example:8182/debug\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:56.647Z 198.51.100.1 - - [14/Jun/2026:02:13:56 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:56.730Z 2026-06-14 02:13:56,729 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8182/auth/callback",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:56.731Z 198.51.100.1 - - [14/Jun/2026:02:13:56 +0000] \"GET /login HTTP/1.1\" 302 927 \"https://lab.example:8182/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.178Z 2026-06-14 02:13:57,178 INFO oidc-rp event=oidc_login_ok sub=<user:laura> preferred_username=laura email=laura@idlab.example iss=https://lab.example:8180/realms/idlab elapsed=0.06s",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.180Z 198.51.100.1 - - [14/Jun/2026:02:13:57 +0000] \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8180%2Frealms%2Fidlab&code=*** HTTP/1.1\" 302 199 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:57.192Z 198.51.100.1 - - [14/Jun/2026:02:13:57 +0000] \"GET /debug HTTP/1.1\" 200 7929 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
      "severity": "normal"
     }
    ],
@@ -314,18 +646,18 @@
   {
    "tool": "logs-oidc-rp-proxied",
    "title": "OIDC app log (behind the proxy)",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z oidc-rp-proxied",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z oidc-rp-proxied",
    "lines": [
     {
-     "text": "2026-06-14T02:14:00.867Z 192.0.2.21 - - [14/Jun/2026:02:14:00 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "text": "2026-06-14T02:14:00.684Z 192.0.2.21 - - [14/Jun/2026:02:14:00 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.963Z 2026-06-14 02:14:00,963 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8185/auth/callback",
+     "text": "2026-06-14T02:14:00.762Z 2026-06-14 02:14:00,761 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8185/auth/callback",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.965Z 192.0.2.21 - - [14/Jun/2026:02:14:00 +0000] \"GET /login HTTP/1.1\" 302 943 \"https://lab.example:8185/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "text": "2026-06-14T02:14:00.764Z 192.0.2.21 - - [14/Jun/2026:02:14:00 +0000] \"GET /login HTTP/1.1\" 302 943 \"https://lab.example:8185/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
      "severity": "normal"
     }
    ],
@@ -334,10 +666,30 @@
   {
    "tool": "logs-oidc-rp-egress",
    "title": "OIDC app log (egress proxy)",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z oidc-rp-egress",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z oidc-rp-egress",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:52.620Z 198.51.100.3 - - [14/Jun/2026:02:13:52 +0000] \"GET / HTTP/1.1\" 200 2548 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:52.714Z 2026-06-14 02:13:52,713 INFO oidc-rp event=oidc_authorize_redirect redirect_uri=https://lab.example:8186/auth/callback",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:52.727Z 198.51.100.3 - - [14/Jun/2026:02:13:52 +0000] \"GET /login HTTP/1.1\" 302 941 \"https://lab.example:8186/\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.163Z 2026-06-14 02:13:53,162 INFO oidc-rp event=oidc_login_ok sub=<user:judy> preferred_username=judy email=judy@idlab.example iss=https://lab.example:8180/realms/idlab elapsed=0.06s",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.164Z 198.51.100.3 - - [14/Jun/2026:02:13:53 +0000] \"GET /auth/callback?state=***&session_state=***&iss=https%3A%2F%2Flab.example%3A8180%2Frealms%2Fidlab&code=*** HTTP/1.1\" 302 199 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:53.184Z 198.51.100.3 - - [14/Jun/2026:02:13:53 +0000] \"GET /debug HTTP/1.1\" 200 5600 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36\"",
      "severity": "normal"
     }
    ],
@@ -346,7 +698,7 @@
   {
    "tool": "logs-oidc-rp-edge",
    "title": "OIDC app log (edge)",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z oidc-rp-edge",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z oidc-rp-edge",
    "lines": [
     {
      "text": "(nothing logged in this window)",
@@ -358,10 +710,14 @@
   {
    "tool": "logs-api",
    "title": "API log",
-   "command": "docker compose logs --since 2026-06-14T02:13:53Z --until 2026-06-14T02:14:23Z api",
+   "command": "docker compose logs --since 2026-06-14T02:13:42Z --until 2026-06-14T02:14:23Z api",
    "lines": [
     {
-     "text": "(nothing logged in this window)",
+     "text": "2026-06-14T02:13:54.695Z 2026-06-14 02:13:54,695 INFO api event=api_request_ok sub=<user:judy> azp=oidc-rp iat=2026-06-14T02:13:54Z exp=2026-06-14T02:18:54Z origin=- cors_allow_origin=https://lab.example:8182",
+     "severity": "normal"
+    },
+    {
+     "text": "2026-06-14T02:13:54.696Z 192.0.2.15 - - [14/Jun/2026:02:13:54 +0000] \"GET /v1/whoami HTTP/1.1\" 200 155 \"-\" \"python-requests/2.34.2\"",
      "severity": "normal"
     }
    ],
@@ -473,15 +829,15 @@
      "severity": "normal"
     },
     {
-     "text": "SAML app's pinned IdP signing certificate 1 notBefore=2026-06-14T01:07:52Z",
+     "text": "SAML app's pinned IdP signing certificate 1 notBefore=2026-06-14T01:03:59Z",
      "severity": "normal"
     },
     {
-     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2027-06-14T02:07:52Z (valid, 31535633 s (365.0 d) after the login)",
+     "text": "SAML app's pinned IdP signing certificate 1 notAfter=2027-06-14T02:03:59Z (valid, 31535400 s (365.0 d) after the login)",
      "severity": "normal"
     },
     {
-     "text": "SAML app's pinned IdP signing certificate 1 SHA-256 fingerprint 72:67:D6:25:61:10:C2:CB:DA:23:32:7B:D4:A5:FF:37:6E:6C:0E:BC:36:35:A8:A1:E7:69:D0:DB:27:23:B4:28",
+     "text": "SAML app's pinned IdP signing certificate 1 SHA-256 fingerprint 85:28:1C:70:F2:C1:AD:66:76:53:FF:52:9A:37:60:9A:5A:43:CB:D3:D2:0E:9B:BA:62:27:B8:0E:DD:AB:9A:37",
      "severity": "normal"
     },
     {
@@ -493,23 +849,23 @@
      "severity": "normal"
     },
     {
-     "text": "IdP metadata signing certificate 1 notBefore=2026-06-14T01:07:52Z",
+     "text": "IdP metadata signing certificate 1 notBefore=2026-06-14T01:03:59Z",
      "severity": "normal"
     },
     {
-     "text": "IdP metadata signing certificate 1 notAfter=2027-06-14T02:07:52Z (valid, 31535633 s (365.0 d) after the login)",
+     "text": "IdP metadata signing certificate 1 notAfter=2027-06-14T02:03:59Z (valid, 31535400 s (365.0 d) after the login)",
      "severity": "normal"
     },
     {
-     "text": "IdP metadata signing certificate 1 SHA-256 fingerprint 72:67:D6:25:61:10:C2:CB:DA:23:32:7B:D4:A5:FF:37:6E:6C:0E:BC:36:35:A8:A1:E7:69:D0:DB:27:23:B4:28",
+     "text": "IdP metadata signing certificate 1 SHA-256 fingerprint 85:28:1C:70:F2:C1:AD:66:76:53:FF:52:9A:37:60:9A:5A:43:CB:D3:D2:0E:9B:BA:62:27:B8:0E:DD:AB:9A:37",
+     "severity": "normal"
+    },
+    {
+     "text": "OIDC JWKS entry: RS256, sig, RSA, id fkq_hq-AUKEU1qMGsxSXjAvzPIGxgZ9wjHmx2o6MPpM",
      "severity": "normal"
     },
     {
      "text": "OIDC JWKS entry: RSA-OAEP, enc, RSA, id tha3aykSPjeL4hDNuqxlgyM4LR9gAx4KZaKnULSt7R4",
-     "severity": "normal"
-    },
-    {
-     "text": "OIDC JWKS entry: RS256, sig, RSA, id BOA2zBLQ3eDGjqN1DnG7dUJlSOQNJ53ty0kgtKs0CSg",
      "severity": "normal"
     },
     {
@@ -521,11 +877,11 @@
      "severity": "normal"
     },
     {
-     "text": "Partner system's client certificate notBefore=2026-05-10T06:14:24Z",
+     "text": "Partner system's client certificate notBefore=2026-05-05T08:27:05Z",
      "severity": "normal"
     },
     {
-     "text": "Partner system's client certificate notAfter=2027-06-11T07:14:24Z (valid, 31294825 s (362.2 d) after the login)",
+     "text": "Partner system's client certificate notAfter=2027-06-06T09:27:05Z (valid, 30870786 s (357.3 d) after the login)",
      "severity": "normal"
     },
     {
@@ -565,15 +921,15 @@
      "severity": "normal"
     },
     {
-     "text": "entryUUID: <id-2>",
+     "text": "entryUUID: <id-23>",
      "severity": "normal"
     },
     {
-     "text": "createTimestamp: 20260522102316Z",
+     "text": "createTimestamp: 20260517123557Z",
      "severity": "normal"
     },
     {
-     "text": "modifyTimestamp: 20260522102316Z",
+     "text": "modifyTimestamp: 20260517123557Z",
      "severity": "normal"
     },
     {
@@ -590,10 +946,10 @@
   {
    "tool": "recent-changes",
    "title": "Recent changes",
-   "command": "the configuration change record, 2026-06-14T02:13:53Z to 2026-06-14T02:14:23Z",
+   "command": "the configuration change record, 2026-06-14T02:13:42Z to 2026-06-14T02:14:23Z",
    "lines": [
     {
-     "text": "Change record, 2026-06-14T02:13:53Z to 2026-06-14T02:14:23Z: 2 configuration change(s), 0 admin event(s)",
+     "text": "Change record, 2026-06-14T02:13:42Z to 2026-06-14T02:14:23Z: 2 configuration change(s), 0 admin event(s)",
      "severity": "normal"
     },
     {
@@ -629,11 +985,11 @@
    "command": "the browser's HAR export, summarised (cookie values and one-time values removed)",
    "lines": [
     {
-     "text": "2026-06-14T02:14:00.849Z GET https://lab.example:8185/ -> 200",
+     "text": "2026-06-14T02:14:00.666Z GET https://lab.example:8185/ -> 200",
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.961Z GET https://lab.example:8185/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256",
+     "text": "2026-06-14T02:14:00.759Z GET https://lab.example:8185/login -> 302 redirect https://lab.example:8183/realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256",
      "severity": "normal"
     },
     {
@@ -641,7 +997,7 @@
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:00.965Z GET https://lab.example:8183/realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256 -> 200",
+     "text": "2026-06-14T02:14:00.764Z GET https://lab.example:8183/realms/idlab/protocol/openid-connect/auth?response_type=code&client_id=oidc-rp-proxied&redirect_uri=https%3A%2F%2Flab.example%3A8185%2Fauth%2Fcallback&scope=openid+email+profile&state=***&nonce=***&code_challenge=***&code_challenge_method=S256 -> 200",
      "severity": "normal"
     },
     {
@@ -657,7 +1013,7 @@
      "severity": "normal"
     },
     {
-     "text": "2026-06-14T02:14:01.323Z POST https://lab.example:8183/realms/idlab/login-actions/authenticate?session_code=***&execution=<id-1>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** -> 429",
+     "text": "2026-06-14T02:14:01.069Z POST https://lab.example:8183/realms/idlab/login-actions/authenticate?session_code=***&execution=<id-20>&client_id=oidc-rp-proxied&tab_id=***&client_data=*** -> 429",
      "severity": "warning"
     }
    ],
