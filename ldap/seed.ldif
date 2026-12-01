@@ -64,6 +64,24 @@ sn: Foster
 mail: frank@idlab.example
 userPassword: ${DEMO_PASSWORD_HASH}
 
+dn: uid=laura,ou=people,dc=idlab,dc=example
+objectClass: inetOrgPerson
+uid: laura
+cn: Laura Lewis
+givenName: Laura
+sn: Lewis
+mail: laura@idlab.example
+userPassword: ${DEMO_PASSWORD_HASH}
+
+dn: uid=mike,ou=people,dc=idlab,dc=example
+objectClass: inetOrgPerson
+uid: mike
+cn: Mike Morgan
+givenName: Mike
+sn: Morgan
+mail: mike@idlab.example
+userPassword: ${DEMO_PASSWORD_HASH}
+
 # Over RADIUS, heidi also needs a one-time code (cn=mfa-required, below).
 dn: uid=heidi,ou=people,dc=idlab,dc=example
 objectClass: inetOrgPerson
@@ -81,6 +99,8 @@ cn: lab-user
 member: uid=dave,ou=people,dc=idlab,dc=example
 member: uid=erin,ou=people,dc=idlab,dc=example
 member: uid=heidi,ou=people,dc=idlab,dc=example
+member: uid=laura,ou=people,dc=idlab,dc=example
+member: uid=mike,ou=people,dc=idlab,dc=example
 
 dn: cn=lab-admin,ou=groups,dc=idlab,dc=example
 objectClass: groupOfNames

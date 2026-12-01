@@ -828,7 +828,7 @@ if (( FRESH )); then
   rm -f "$STATE_DIR/browser/"* 2>/dev/null || true
 fi
 # The tests container mounts it; if Docker had to create it, it would be root's.
-mkdir -p "$STATE_DIR/browser"; chmod 700 "$STATE_DIR/browser"
+mkdir -p "$STATE_DIR/browser" "$STATE_DIR/mtls-background"; chmod 700 "$STATE_DIR/browser"
 
 log "building images"
 compose --profile test build >>"$LOG" 2>&1 || { tail -n 30 "$LOG"; die "image build failed"; }

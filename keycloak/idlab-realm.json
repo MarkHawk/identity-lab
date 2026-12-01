@@ -88,6 +88,26 @@
       "realmRoles": ["lab-user", "default-roles-idlab"],
       "requiredActions": ["CONFIGURE_TOTP"],
       "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "judy",
+      "email": "judy@idlab.example",
+      "emailVerified": true,
+      "firstName": "Judy",
+      "lastName": "Jenkins",
+      "enabled": true,
+      "realmRoles": ["lab-user", "default-roles-idlab"],
+      "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "kevin",
+      "email": "kevin@idlab.example",
+      "emailVerified": true,
+      "firstName": "Kevin",
+      "lastName": "Knight",
+      "enabled": true,
+      "realmRoles": ["lab-user", "default-roles-idlab"],
+      "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }]
     }
   ],
   "components": {

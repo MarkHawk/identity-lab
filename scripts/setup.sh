@@ -121,6 +121,13 @@ if [[ ! -f "$CERTS_DIR/mtls-client.crt" ]] \
   log "issuing the mTLS client certificate"
   issue_cert "$CERTS_DIR/mtls-client" "partner-client" "-1 hour" "+397 days" client
 fi
+# A second partner system (a warehouse stock sync), whose calls are part of
+# the evidence packs' background traffic. No scenario touches it.
+if [[ ! -f "$CERTS_DIR/mtls-background.crt" ]] \
+   || ! openssl x509 -in "$CERTS_DIR/mtls-background.crt" -noout -checkend $((30*86400)) >/dev/null; then
+  log "issuing the second partner system's mTLS client certificate"
+  issue_cert "$CERTS_DIR/mtls-background" "warehouse-sync" "-1 hour" "+397 days" client
+fi
 
 # Containers run as the invoking user (LAB_UID), so keys can stay 0600.
 chmod 600 "$CERTS_DIR"/*.key
@@ -157,6 +164,11 @@ if [[ ! -d "$STATE_DIR/mtls-client" ]]; then
   install -m 644 "$CERTS_DIR/mtls-client.crt" "$STATE_DIR/mtls-client/client.crt"
   install -m 600 "$CERTS_DIR/mtls-client.key" "$STATE_DIR/mtls-client/client.key"
 fi
+
+# The second partner system's certificate, refreshed from certs/ each time.
+mkdir -p "$STATE_DIR/mtls-background"
+install -m 644 "$CERTS_DIR/mtls-background.crt" "$STATE_DIR/mtls-background/client.crt"
+install -m 600 "$CERTS_DIR/mtls-background.key" "$STATE_DIR/mtls-background/client.key"
 
 # The origin the API allows in its CORS responses: the direct OIDC RP's,
 # whose debug page calls it from the browser (see scenarios/cors-blocked.sh).
@@ -261,5 +273,6 @@ echo "    Through the reverse proxy, with a client certificate (mutual TLS): :81
 echo "    All URLs are https://. Browsers will warn about the lab's own CA; clicking through"
 echo "    is fine for a lab. Don't install certs/ca.crt as a trusted root (see README)."
 echo "    Demo users alice, bob, carol (Keycloak) and dave, erin, frank (LDAP) share DEMO_PASSWORD in .env."
+echo "    judy, kevin (Keycloak) and laura, mike (LDAP) are other staff: the evidence packs' background logins."
 echo "    grace (Keycloak) also needs a one-time code: scripts/authenticator.sh code grace"
 echo "    heidi (LDAP) does too over RADIUS: docker compose exec nas nas-auth heidi"

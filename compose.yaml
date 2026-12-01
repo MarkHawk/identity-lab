@@ -581,6 +581,10 @@ services:
       - ./test-results:/results
       # The mutual-TLS client's certificate (scenarios/client-cert-*.sh).
       - ./.state/mtls-client:/etc/idlab/mtls-client:ro
+      # A second partner system's certificate, for the evidence packs'
+      # background traffic (scripts/evidence-packs.sh): the client-cert-*
+      # scenarios never touch it.
+      - ./.state/mtls-background:/etc/idlab/mtls-background:ro
       # The shared PC's browser state, cookie values included, so mode 0600
       # in a gitignored folder (scenarios/wrong-account.sh).
       - ./.state/browser:/etc/idlab/browser

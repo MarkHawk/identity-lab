@@ -534,6 +534,69 @@ mtls_client_restore() { mtls_client_set "$CERTS_DIR/mtls-client.crt" "$CERTS_DIR
 # These read and clear a user's record as the admin console's "Unlock" does.
 kc_user_id() { kc_api GET "/$REALM/users?username=$1&exact=true" | jq -r '.[0].id // empty'; }
 
+# --- Background users -------------------------------------------------------------------
+# Other staff whose ordinary logins are the evidence packs' background traffic
+# (scripts/evidence-packs.sh): judy and kevin in Keycloak, laura and mike in
+# the directory, all with DEMO_PASSWORD and no MFA. No scenario uses them.
+# The realm and directory imports only run on a fresh volume, so
+# background_users_ensure adds any that a running lab is missing. Nothing
+# here prints a password.
+BG_KC_USERS="judy:Judy:Jenkins kevin:Kevin:Knight"
+BG_LDAP_USERS="laura:Laura:Lewis mike:Mike:Morgan"
+background_users_ensure() {
+  local entry u first last role id found base=dc=idlab,dc=example ldif=""
+  for entry in $BG_KC_USERS; do
+    IFS=: read -r u first last <<<"$entry"
+    [[ -n "$(kc_user_id "$u")" ]] && continue
+    jq -n --arg u "$u" --arg f "$first" --arg l "$last" --rawfile pw <(printf '%s' "$DEMO_PASSWORD") \
+      '{username: $u, email: "\($u)@idlab.example", emailVerified: true, firstName: $f, lastName: $l, enabled: true,
+        credentials: [{type: "password", value: $pw, temporary: false}]}' \
+      | { body="$(cat)"; kc_api POST "/$REALM/users" "$body" >/dev/null; } || die "could not add $u to realm $REALM"
+    id="$(kc_user_id "$u")"; [[ -n "$id" ]] || die "added $u, but cannot find them"
+    role="$(kc_api GET "/$REALM/roles/lab-user")"
+    kc_api POST "/$REALM/users/$id/role-mappings/realm" "[$role]" >/dev/null
+    ok "added background user $u to realm $REALM"
+  done
+  for entry in $BG_LDAP_USERS; do
+    IFS=: read -r u first last <<<"$entry"
+    found="$(printf '%s' "$LDAP_BIND_PASSWORD" | compose exec -T ldap ldapsearch -LLL -x -H ldaps://ldap:1636 \
+      -D "cn=keycloak-svc,ou=services,$base" -y /dev/stdin -b "ou=people,$base" "(uid=$u)" dn 2>/dev/null)" \
+      || die "could not search the directory for $u"
+    [[ -n "$found" ]] && continue
+    ldif+="dn: uid=$u,ou=people,$base
+objectClass: inetOrgPerson
+uid: $u
+cn: $first $last
+givenName: $first
+sn: $last
+mail: $u@idlab.example
+userPassword: @HASH@
+
+dn: cn=lab-user,ou=groups,$base
+changetype: modify
+add: member
+member: uid=$u,ou=people,$base
+
+"
+  done
+  [[ -n "$ldif" ]] || return 0
+  # The hash is made in the container from stdin; the LDIF waits in a 0600
+  # temporary file there, and the admin password reaches ldapmodify on stdin.
+  # shellcheck disable=SC2016  # expanded by the ldap container's shell
+  printf '%s' "$DEMO_PASSWORD" | compose exec -T ldap sh -c \
+    'umask 077; h="$(slappasswd -h "{SSHA}" -T /dev/stdin)" && printf "%s" "$h" >/tmp/bg-hash' \
+    || die "could not hash the background users' password"
+  # shellcheck disable=SC2016
+  printf '%s' "$ldif" | compose exec -T ldap sh -c \
+    'umask 077; h="$(cat /tmp/bg-hash)"; sed "s|@HASH@|$h|" >/tmp/bg.ldif; rm -f /tmp/bg-hash' \
+    || die "could not stage the background users' LDIF"
+  # shellcheck disable=SC2016
+  printf '%s' "$LDAP_ADMIN_PASSWORD" | compose exec -T ldap sh -c \
+    'ldapmodify -a -x -H ldaps://ldap:1636 -D cn=admin,dc=idlab,dc=example -y /dev/stdin -f /tmp/bg.ldif >/dev/null; rc=$?; rm -f /tmp/bg.ldif; exit $rc' \
+    || die "could not add the background users to the directory"
+  ok "added background users to the directory: $(grep -o '^dn: uid=[a-z]*' <<<"$ldif" | cut -d= -f2 | tr '\n' ' ')"
+}
+
 # bf_status <user> -- the user's brute-force record: numFailures, disabled, ...
 bf_status() {
   local id
