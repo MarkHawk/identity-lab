@@ -51,11 +51,110 @@ jq -n --arg lab_host "$LAB_HOST" --arg lab_root "$LAB_ROOT" --arg home "$HOME" -
   '{lab_host: $lab_host, lab_root: $lab_root, home: $home, hostname: $hostname, project: $project, host_ips: $host_ips}' >"$COMMON/env.json"
 compose config --format json >"$COMMON/compose.json"
 
+background_users_ensure
 LDAP_USERS=" dave erin frank heidi "
-declare -A USER_IDS=()
-for u in alice bob carol grace ivan; do USER_IDS[$u]="$(kc_user_id "$u")"; done
 CLOCKS=(keycloak saml-sp oidc-rp api radius ldap authenticator)
 LOG_SERVICES=(keycloak ldap radius proxy squid saml-sp saml-sp-proxied oidc-rp oidc-rp-proxied oidc-rp-egress oidc-rp-edge api)
+
+# Each pack's logs come from `docker compose logs --since`. Docker 29.10 was
+# seen to return nothing for --since on containers whose log file was older
+# than a daemon restart, though the lines were there (a recreated container
+# was fine). So: a service's latest line must also come back with --since.
+logs_since_works() {
+  local svc last bad=()
+  for svc in "${LOG_SERVICES[@]}"; do
+    last="$(compose logs --no-log-prefix --timestamps --tail 1 "$svc" 2>/dev/null | cut -d' ' -f1)"
+    [[ -n "$last" ]] || continue
+    [[ -n "$(compose logs --no-log-prefix --since "$last" "$svc" 2>/dev/null | head -n 1)" ]] || bad+=("$svc")
+  done
+  (( ${#bad[@]} == 0 )) || die "docker compose logs --since returns nothing for: ${bad[*]}. Recreate them (docker compose up -d --force-recreate --no-deps ${bad[*]}) and run this again."
+}
+logs_since_works
+declare -A USER_IDS=()
+for u in alice bob carol grace ivan; do USER_IDS[$u]="$(kc_user_id "$u")"; done
+
+# --- background traffic ----------------------------------------------------------------
+# Other staff sign in through every route while the pack is captured, after the
+# break and before the affected user's login (tests/background.py), so the
+# logs read like a working day, not a lab. The sequence is fixed: the same
+# routes, in the same order, one login each, so the same pack gets the same
+# lines (and so the same <id-N> numbers) on every build. A route the scenario
+# breaks for everyone is left out, since these users' logins must succeed;
+# the build stops if one doesn't. Their users are never a scenario's own.
+BG_ROUTES=(saml:judy saml-proxy:kevin oidc:kevin oidc-proxy:judy oidc-edge:kevin oidc-egress:judy api:judy mtls:warehouse-sync ldap:laura radius:mike)
+# The directory user signs in to the first of these apps the scenario leaves alone.
+BG_LDAP_APPS=(oidc saml oidc-proxy)
+declare -A BG_SKIP=(
+  [clock-skew]="saml saml-proxy"                 # both SAML apps share the faketime file
+  [cookie-dropped]="saml"
+  [expired-signing-cert]="saml saml-proxy"       # both pin the IdP certificate
+  [redirect-uri-mismatch]="oidc api"
+  [api-bearer-audience]="api"
+  [proxy-bad-gateway]="oidc-proxy"
+  [proxy-gateway-timeout]="oidc-proxy"
+  [redirect-loop]="oidc-edge"
+  # Everything through Keycloak on :8183. Under proxy-rate-limit every browser
+  # shares one client address (kc_login is keyed on it): staff would use up the
+  # affected user's allowance, and be refused themselves.
+  [proxy-forwarded-headers]="saml-proxy oidc-proxy oidc-edge"
+  [proxy-header-too-large]="saml-proxy oidc-proxy oidc-edge"
+  [proxy-maintenance]="saml-proxy oidc-proxy oidc-edge"
+  [proxy-rate-limit]="saml-proxy oidc-proxy oidc-edge"
+  [proxy-auth-required]="oidc-egress"
+  [proxy-bypass]="oidc-egress"
+  [proxy-policy-block]="oidc-egress"
+  [proxy-tls-interception]="oidc-egress"
+  [ldap-bind-failure]="ldap"
+  [radius-shared-secret-mismatch]="radius"
+)
+
+# bg_sequence <name> -- the <app>:<user> browser logins, in order, then
+# "radius:<user>" if RADIUS is in; one per line.
+bg_sequence() {
+  local skip=" ${BG_SKIP[$1]:-} " r route user a
+  for r in "${BG_ROUTES[@]}"; do
+    route="${r%%:*}" user="${r#*:}"
+    [[ "$skip" == *" $route "* ]] && continue
+    case "$route" in
+      api) echo "oidc-api:$user" ;;
+      ldap)
+        for a in "${BG_LDAP_APPS[@]}"; do
+          [[ "$skip" == *" $a "* ]] || { echo "$a:$user"; break; }
+        done ;;
+      *) echo "$route:$user" ;;
+    esac
+  done
+}
+
+# background <name> <log> -- run the sequence; dies if a login fails.
+background() {
+  local seq=() browser=() r out code=""
+  mapfile -t seq < <(bg_sequence "$1")
+  for r in "${seq[@]}"; do [[ "$r" == radius:* ]] || browser+=("$r"); done
+  if (( ${#browser[@]} )); then
+    tests_run -T -e E2E_TOKENS= tests background "${browser[@]}" </dev/null >>"$2" 2>&1 \
+      || { tail -n 15 "$2" >&2; die "$1: a background login failed; no pack"; }
+  fi
+  for r in "${seq[@]}"; do
+    [[ "$r" == radius:* ]] || continue
+    out="$(printf '%s\n%s\n' "$DEMO_PASSWORD" "$code" | compose exec -T nas nas-auth "${r#*:}" 2>&1 || true)"
+    echo "$out" >>"$2"
+    grep -qF 'nas: Access-Accept' <<<"$out" || { tail -n 5 "$2" >&2; die "$1: the background RADIUS login failed; no pack"; }
+  done
+}
+
+# egress_fresh [warm] -- restart the egress app before the window, so it holds
+# no cached discovery document and every pack shows it up for about as long.
+# warm: then one ordinary login through it, so it has discovery cached again.
+egress_fresh() {
+  local out
+  out="$(compose restart oidc-rp-egress 2>&1 && compose up -d --no-deps --wait --wait-timeout 90 oidc-rp-egress 2>&1)" \
+    || { echo "$out" >&2; die "oidc-rp-egress did not come back healthy after a restart"; }
+  if [[ "${1:-}" == warm ]]; then
+    out="$(tests_run -T -e E2E_TOKENS= tests background oidc-egress:judy </dev/null 2>&1)" \
+      || { echo "$out" | tail -n 10 >&2; die "the egress app's warm-up login failed"; }
+  fi
+}
 
 # --- recent changes: snapshots before and after the break ---------------------------
 # One file per object, one setting per line, comments and blank lines dropped,
@@ -81,7 +180,7 @@ snapshot() { # <dir>
       *) grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$LAB_ROOT/$f" >"$dir/$name" || true ;;
     esac
   done < <(cd "$LAB_ROOT" && find .state -type f ! -path '.state/browser/*' ! -path '.state/authenticator/*' \
-             ! -path '.state/mtls-client/*' ! -path '*/logs/*' \
+             ! -path '.state/mtls-client/*' ! -path '.state/mtls-background/*' ! -path '*/logs/*' \
              ! -name '*.key' ! -name '*.prev' ! -name '.*' ! -name '*.tmp' | sort)
   kc_api GET "/$REALM" | jq -r 'to_entries[] | select(.value | type != "object" and type != "array")
       | select(.key | test("^(id|notBefore)$") | not) | "\(.key): \(.value)"' >"$dir/keycloak__realm-settings"
@@ -247,6 +346,10 @@ capture() { # <name>  (healthy, or a scenario)
   fi
   dir="$WORK/$id"; mkdir -p "$dir/logs"
   log "capturing ${name} -> $id"
+  # Outside the window. proxy-auth-required's app has signed someone in since
+  # its restart, so it fails at the token exchange; the other egress
+  # scenarios meet the break with no discovery cached.
+  egress_fresh "$([[ "$name" == proxy-auth-required ]] && echo warm)"
   # break.sh is not used: its state detection probes the lab (status requests,
   # LDAP connection tests, ...), and each scenario's probes would hint at the
   # answer. The window holds the break itself and the failing login; the
@@ -260,6 +363,7 @@ capture() { # <name>  (healthy, or a scenario)
     ( scenario_break ) >"$dir/break.log" 2>&1 || { tail -n 20 "$dir/break.log" >&2; die "could not break $name"; }
   fi
   snapshot "$dir/after"
+  background "$name" "$dir/background.log"
   mark="$dir/mark"; : >"$mark"; : >"$SEEN_DIR/tokens.jsonl"
   sleep 1
   login_at="$(date +%s.%N)"
