@@ -4,6 +4,7 @@ output (scripts/evidence-packs.sh) into a redacted, time-normalised pack.
     python3 -I tests/packs.py build <raw-dir> <common-dir> <out.json>
     python3 -I tests/packs.py validate <packs-dir> <answers-dir>
     python3 -I tests/packs.py check-time <packs-dir> <answers-dir>
+    python3 -I tests/packs.py compare <a.json> <b.json>
     python3 -I tests/packs.py selftest
 
 Every line of every tool goes through, in order:
@@ -18,7 +19,11 @@ Every line of every tool goes through, in order:
    names become service names; the repository path /srv/identity-lab; the
    host's name lab-host; Keycloak's user, client, component and realm IDs
    stable names (<user:alice>), and any other ID <id-N>, the same ID getting
-   the same N within a pack
+   the same N within a pack; per-build numbers that mean nothing (nginx's
+   worker pid and connection numbers, Keycloak's thread names, Squid's
+   connection numbers, slapd's connection, thread and operation numbers,
+   FreeRADIUS's request numbers) are renumbered in order of first appearance,
+   so the same event gives the same line on every build
 3. time: every timestamp moves by one delta, chosen so that the failing
    login starts at ANCHOR. Every format the lab's tools print is shifted
    (ISO 8601, nginx and Apache access log time, ctime, openssl dates, LDAP
@@ -38,6 +43,7 @@ import json
 import os
 import re
 import sys
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import evidence  # noqa: E402  the HAR redaction's URL masking (tests/evidence.py)
@@ -152,12 +158,50 @@ IPV4_RE = re.compile(r"(?<![\d.])(?<!Chrome/)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\
 # desktop Chrome says Chrome/153.0.0.0 (UA reduction keeps only the major version).
 HEADLESS_RE = re.compile(r"HeadlessChrome/(\d+)\.\d+\.\d+\.\d+")
 KEEP_IPS = {"0.0.0.0"}  # and all of 127.0.0.0/8: loopback, inside a container or the host
+# Per-build numbers that change between rebuilds without meaning anything.
+# nginx's error log: 13#13: *317 (worker pid and thread, connection number).
+NGINX_PID_RE = re.compile(r"(?<![\w#])(\d+)#(\d+): (?:\*(\d+) )?")
+# Keycloak's thread names, in its log lines: (executor-thread-251), (kc-bruteforce-675-2).
+KC_THREAD_RE = re.compile(r"(?<=\] \()([A-Za-z][\w.]*(?:-[A-Za-z][\w.]*)*)((?:-\d+)+)(?=\) )")
+# Squid's connection numbers: "at conn42 local=..."
+SQUID_CONN_RE = re.compile(r"\bconn(\d+)(?= )")
+# nginx's temporary files: /tmp/client_body/0000000008
+NGINX_TEMP_RE = re.compile(r"(/tmp/\w+/)(\d{10})\b")
+# What a Keycloak line is about, to name its thread by: which of the pool's
+# threads served a request is chance, so the same event gets the same name.
+KC_WHAT_RE = re.compile(r'\[[\w.]+\]|\b(?:type|clientId|error)="[^"]*"')
 
 
 class Placeholders:
     def __init__(self, common, ids):
         self.c = common
         self.ids = ids  # per pack: raw id -> <id-N>
+        self.seq = {}  # per pack: kind -> {raw number: stable number}
+
+    def renumber(self, kind, raw, first):
+        """The same raw number gets the same new one within a pack: first, first + 1, ..."""
+        m = self.seq.setdefault(kind, {})
+        if raw not in m:
+            m[raw] = first + len(m)
+        return m[raw]
+
+    def stable_numbers(self, text):
+        def nginx(m):
+            pid, tid, conn = m.group(1), m.group(2), m.group(3)
+            # pid 1 is the master in a container, the same on every build
+            p = pid if pid == "1" else str(self.renumber("nginx-pid", pid, 31))
+            t = p if tid == pid else (tid if tid == "1" else str(self.renumber("nginx-pid", tid, 31)))
+            return f"{p}#{t}: " + (f"*{self.renumber('nginx-conn', conn, 1)} " if conn else "")
+        text = NGINX_PID_RE.sub(nginx, text)
+
+        def thread(m):
+            name, nums = m.group(1), m.group(2).split("-")[1:]
+            what = " ".join(KC_WHAT_RE.findall(text)).encode()
+            n = 1 + zlib.crc32(what) % 24  # a pool of that size; the number means nothing
+            return name + "".join("-1" for _ in nums[:-1]) + f"-{n}"
+        text = KC_THREAD_RE.sub(thread, text)
+        text = NGINX_TEMP_RE.sub(lambda m: f"{m.group(1)}{self.renumber('nginx-temp', m.group(2), 1):010d}", text)
+        return SQUID_CONN_RE.sub(lambda m: f"conn{self.renumber('squid-conn', m.group(1), 11)}", text)
 
     def other_id(self, raw):
         if raw not in self.ids:
@@ -167,6 +211,7 @@ class Placeholders:
     def apply(self, text):
         c = self.c
         text = HEADLESS_RE.sub(r"Chrome/\1.0.0.0", text).replace("HeadlessChrome", "Chrome")
+        text = self.stable_numbers(text)
         for raw, name in c["fixed"].items():  # Keycloak's users, clients, components, realm; container IDs
             text = text.replace(raw, name)
         text = KC_ID_RE.sub(lambda m: m.group(1) + (m.group(2) if m.group(2).startswith("<") else self.other_id(m.group(2))), text)
@@ -278,7 +323,12 @@ class Shifter:
                 return str(n + int(round(self.delta * 1000))) + (m.group(2) or "")
             if len(v) == 10 and LO <= n <= HI:
                 self.n += 1
-                return str(n + int(round(self.delta))) + (m.group(2) or "")
+                frac = m.group(2)
+                if frac:
+                    # Squid's 1795545238.574: shifted exactly, as its Docker time is
+                    # (rounding the shift to whole seconds put it up to 0.5 s off)
+                    return f"{n + float(frac) + self.delta:.{len(frac) - 1}f}"
+                return str(n + int(round(self.delta)))
             return m.group(0)
         s = re.sub(r"(?<![\w.-])(\d{13}|\d{10})(\.\d+)?(?![\w-])", epoch, s)
 
@@ -432,11 +482,48 @@ def console(raw):
     return got or ["(the console is empty)"]
 
 
+SLAPD_RE = re.compile(r"^(\S+ [0-9a-f]{8}\.[0-9a-f]{8} )(0x[0-9a-f]+)(?:( conn=)(\d+)(?:( op=)(\d+))?)?")
+RADIUS_REQ_RE = re.compile(r"(?<= : )(\w+: )\((\d+)\) ")
+
+
+def ldap_numbers(lines):
+    """slapd's per-build numbers, renumbered in order of first appearance:
+    thread addresses, connection numbers (from 1001), and the operation
+    numbers of a connection opened before the window (from 1, the gaps kept;
+    one opened inside it counts from op=0 already)."""
+    threads, conns, first_op, ports = {}, {}, {}, {}
+    opened = {m.group(1) for ln in lines for m in [re.search(r"conn=(\d+) fd=\d+ ACCEPT", ln)] if m}
+
+    def sub(m):
+        t = threads.setdefault(m.group(2), f"0x7f3a{0x2b7fe6c0 + 0x1000000 * len(threads):08x}")
+        if not m.group(3):  # a line about no connection in particular
+            return f"{m.group(1)}{t}"
+        c = conns.setdefault(m.group(4), 1001 + len(conns))
+        out = f"{m.group(1)}{t}{m.group(3)}{c}"
+        if m.group(5):
+            op = int(m.group(6))
+            if m.group(4) not in opened:
+                op = op - first_op.setdefault(m.group(4), op) + 1
+            out += f"{m.group(5)}{op}"
+        return out
+    def port(m):  # a client's source port: chosen by its kernel, from 40001 here
+        return f"{m.group(1)}:{ports.setdefault(m.group(2), 40001 + len(ports))}"
+    return [re.sub(r"(ACCEPT from IP=[\d.]+):(\d+)", port, SLAPD_RE.sub(sub, ln)) for ln in lines]
+
+
+def radius_numbers(lines):
+    """FreeRADIUS's request numbers, from 0 in order of first appearance."""
+    seen = {}
+    return [RADIUS_REQ_RE.sub(lambda m: f"{m.group(1)}({seen.setdefault(m.group(2), len(seen))}) ", ln) for ln in lines]
+
+
 def logs(raw, svc):
     lines = [re.sub(r"^(\S+?)\.(\d{3})\d*Z ", r"\1.\2Z ", ln) for ln in lines_of(f"{raw['dir']}/logs/{svc}.log")]
     lines = [ln for ln in lines if not NOISE.search(ln)]
     if svc == "ldap":
-        lines = ldap_noise(lines)
+        lines = ldap_numbers(ldap_noise(lines))
+    if svc == "radius":
+        lines = radius_numbers(lines)
     return lines or ["(nothing logged in this window)"]
 
 
@@ -706,6 +793,78 @@ def check_time(packs_dir, answers_dir):
     return 1 if bad else 0
 
 
+# What may differ between two builds of the same pack: when things happened
+# and how long they took. Everything else must match.
+TIMING_RES = [
+    re.compile(r"(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2}| UTC| GMT)?"),
+    re.compile(r"\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}"),
+    re.compile(r"\d{2}/[A-Z][a-z]{2}/\d{4}:\d{2}:\d{2}:\d{2} [+-]\d{4}"),
+    re.compile(r"(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [ \d]?\d \d{2}:\d{2}:\d{2}(?: (?:GMT|UTC))? \d{4}(?: GMT)?"),
+    re.compile(r"\b[0-9a-f]{8}\.[0-9a-f]{8}\b"),             # slapd's hex time
+    re.compile(r"\b20\d{12}(?:\.\d+)?Z?\b"),                   # generalised time
+    re.compile(r"(?<![\w.])1[5-9]\d{8}(?:\d{3})?(?:\.\d+)?(?![\w])"),  # epoch seconds and milliseconds
+    re.compile(r"\b(request_time|upstream_time|qtime|etime|elapsed)=[\d.:s-]+"),  # durations
+    re.compile(r"\b(?:Up|Exited) (?:About )?(?:an?|\d+) \w+(?: ago)?"),  # container uptime
+    re.compile(r"\b\d+ s \(-?[\d.]+ d\) (?:before|after) the login"),
+    re.compile(r"\b-?\d+ s from the login"),
+    re.compile(r"offset [+-]\d+ s"),
+    # Response sizes: a redirect carrying a deflated SAMLRequest, or a page with a
+    # random value in it, is a few bytes longer or shorter on each run.
+    re.compile(r'(?<=" [1-5]\d\d )\d+\b'),                     # access logs: "GET / HTTP/1.1" 200 2548
+    re.compile(r"(?<=/[1-5]\d\d )\d+(?= [A-Z]+ )"),                # Squid: TCP_TUNNEL/200 9948 CONNECT
+    re.compile(r"(?<=<t>) +\d+(?= [\d.]+ [A-Z_]+/\d{3} )"),          # Squid's elapsed ms, after its (masked) time
+]
+
+
+def timing_free(text):
+    for rx in TIMING_RES:
+        text = rx.sub("<t>", text)
+    return text
+
+
+# Logs whose lines depend on whether a client reused a connection, which no
+# builder controls: slapd's (Keycloak's LDAP connection pool) and Squid's (it
+# logs a tunnel when it closes, and the egress app keeps them alive). Their
+# differences are reported, not failed: neither holds an <id-N>.
+CONNECTION_REUSE = {"logs-ldap": "Keycloak's LDAP connection pool", "logs-squid": "the egress app's kept-alive tunnels"}
+
+
+def compare(a_path, b_path):
+    """Two builds of the same pack: every tool must hold the same lines once
+    times, durations and response sizes are masked. The order of lines may
+    differ (a request's stdout and stderr lines can arrive either way round);
+    the <id-N> numbers may not, and since they are numbered in order of first
+    appearance, any reordering that moved one shows up as a different line.
+    Prints each difference; 0 when only CONNECTION_REUSE logs differ."""
+    from collections import Counter
+    with open(a_path) as fa, open(b_path) as fb:
+        a, b = json.load(fa), json.load(fb)
+    bad = noted = reordered = 0
+    for ta, tb in zip(a["tools"], b["tools"]):
+        la = [timing_free(ln["text"]) for ln in ta["lines"]]
+        lb = [timing_free(ln["text"]) for ln in tb["lines"]]
+        if la == lb and ta["omitted"] == tb["omitted"]:
+            continue
+        ca, cb = Counter(la), Counter(lb)
+        if ca == cb and ta["omitted"] == tb["omitted"]:
+            reordered += 1
+            continue
+        why = CONNECTION_REUSE.get(ta["tool"])
+        if why:
+            noted += 1
+            print(f"  {ta['tool']}: differs, as connection reuse in {why} does ({sum((ca - cb).values())} line(s) only in the first, {sum((cb - ca).values())} only in the second)")
+            continue
+        bad += 1
+        print(f"  {ta['tool']}: differs")
+        for ln in list((ca - cb).elements())[:6]:
+            print("    only in the first:  " + ln[:220])
+        for ln in list((cb - ca).elements())[:6]:
+            print("    only in the second: " + ln[:220])
+    print(f"{a['id']}: {len(a['tools'])} tools compared: {bad} differ apart from times, durations and sizes; "
+          f"{reordered} hold the same lines in another order; {noted} differ by connection reuse")
+    return 1 if bad else 0
+
+
 def selftest():
     """The shifter on made-up lines: every format moves by the same delta."""
     login = dt.datetime(2026, 11, 24, 18, 33, 58, tzinfo=dt.timezone.utc)
@@ -760,8 +919,43 @@ def selftest():
     for i, got, want in bad_sev:
         print(f"  {i!r}: got {got!r}, want {want!r}")
     print(f"severity self-test: {len(sev)} cases, {len(bad_sev)} wrong")
+    ph = Placeholders({"fixed": {}, "containers": {}, "ips": {}, "unknown_ips": {}, "lab_host": "", "lab_root": "/nowhere"}, {})
+    nums = [
+        ("2026/06/14 02:14:01 [error] 82800#82800: *14097 upstream timed out", "2026/06/14 02:14:01 [error] 31#31: *1 upstream timed out"),
+        ("2026/06/14 02:14:01 [info] 82800#82800: *14098 client closed", "2026/06/14 02:14:01 [info] 31#31: *2 client closed"),
+        ("2026/06/14 02:14:01 [notice] 1#1: signal 1 (SIGHUP) received", "2026/06/14 02:14:01 [notice] 1#1: signal 1 (SIGHUP) received"),
+        ("2026/06/14 02:14:02 [error] 82800#82800: *14097 again", "2026/06/14 02:14:02 [error] 31#31: *1 again"),
+        ("x INFO  [org.keycloak.events] (executor-thread-251) type=\"LOGIN\"", "x INFO  [org.keycloak.events] (executor-thread-THREAD_LOGIN) type=\"LOGIN\""),
+        ("x INFO  [org.keycloak.events] (executor-thread-7) type=\"LOGIN\"", "x INFO  [org.keycloak.events] (executor-thread-THREAD_LOGIN) type=\"LOGIN\""),
+        ("x INFO  [org.keycloak.events] (kc-bruteforce-675-2) type=\"X\"", "x INFO  [org.keycloak.events] (kc-bruteforce-1-THREAD_X) type=\"X\""),
+        ("[warn] 9#9: *3 body is buffered to a temporary file /tmp/client_body/0000000008", "[warn] 32#32: *3 body is buffered to a temporary file /tmp/client_body/0000000001"),
+        ("Accepting HTTP Socket connections at conn42 local=[::]:3128", "Accepting HTTP Socket connections at conn11 local=[::]:3128"),
+    ]
+    for kind in ("LOGIN", "X"):
+        n = 1 + zlib.crc32(f'[org.keycloak.events] type="{kind}"'.encode()) % 24
+        nums = [(i, o.replace(f"THREAD_{kind}", str(n))) for i, o in nums]
+    bad_num = [(i, ph.apply(i), o) for i, o in nums if ph.apply(i) != o]
+    slapd = ldap_numbers([
+        "t 6a2e0e68.15646baa 0x76d6de7fe6c0 conn=33490 op=44 SRCH base=x",
+        "t 6a2e0e68.15646bab 0x76d6c50fb6c0 conn=40001 fd=12 ACCEPT from IP=192.0.2.12:58178 (IP=0.0.0.0:1636)",
+        "t 6a2e0e68.15646bac 0x76d6c50fb6c0 conn=40001 op=0 BIND dn=x",
+        "t 6a2e0e68.15646bad 0x76d6de7fe6c0 conn=33490 op=46 SRCH base=x",
+    ])
+    want = ["t 6a2e0e68.15646baa 0x7f3a2b7fe6c0 conn=1001 op=1 SRCH base=x",
+            "t 6a2e0e68.15646bab 0x7f3a2c7fe6c0 conn=1002 fd=12 ACCEPT from IP=192.0.2.12:40001 (IP=0.0.0.0:1636)",
+            "t 6a2e0e68.15646bac 0x7f3a2c7fe6c0 conn=1002 op=0 BIND dn=x",
+            "t 6a2e0e68.15646bad 0x7f3a2b7fe6c0 conn=1001 op=3 SRCH base=x"]
+    bad_num += [(i, g, w) for i, g, w in zip(["slapd"] * 4, slapd, want) if g != w]
+    rad = radius_numbers(["Sun Jun 14 02:14:00 2026 : Auth: (170) Login OK: [mike]", "Sun Jun 14 02:14:01 2026 : Auth: (171) Login OK: [alice]"])
+    bad_num += [(i, g, w) for i, g, w in zip(["radius"] * 2, rad, ["Sun Jun 14 02:14:00 2026 : Auth: (0) Login OK: [mike]", "Sun Jun 14 02:14:01 2026 : Auth: (1) Login OK: [alice]"]) if g != w]
+    sq = Shifter(100.25, 0).shift("1795545238.574      0 192.0.2.17 TCP_DENIED/407")
+    if sq != "1795545338.824      0 192.0.2.17 TCP_DENIED/407":
+        bad_num.append(("squid epoch", sq, "1795545338.824 ..."))
+    for i, got, want_ in bad_num:
+        print(f"  {i!r}: got {got!r}, want {want_!r}")
+    print(f"stable numbers self-test: {len(nums) + 7} cases, {len(bad_num)} wrong")
     print(f"user agent self-test: {len(ua)} cases, {len(bad_ua)} wrong")
-    return 1 if bad or bad_ua or bad_sev else 0
+    return 1 if bad or bad_ua or bad_sev or bad_num else 0
 
 
 def main():
@@ -772,6 +966,8 @@ def main():
         return validate(*sys.argv[2:])
     if cmd == "check-time" and len(sys.argv) == 4:
         return check_time(*sys.argv[2:])
+    if cmd == "compare" and len(sys.argv) == 4:
+        return compare(*sys.argv[2:])
     if cmd == "selftest":
         return selftest()
     print(__doc__)

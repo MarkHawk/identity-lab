@@ -3,6 +3,11 @@
 #
 #   scripts/evidence-packs.sh              every scenario, and the healthy baseline
 #   scripts/evidence-packs.sh <name>...    only these (healthy, or scenario names)
+#   scripts/evidence-packs.sh --twice <name>...
+#                                           build each of these twice, and check the
+#                                           two agree apart from times, durations,
+#                                           response sizes and connection reuse
+#                                           (tests/packs.py compare)
 #
 # For each: break the scenario, sign in as the user who sees the failure,
 # capture what a support engineer would see from each tool, fix it, and turn
@@ -460,11 +465,23 @@ write_answer() { # <id> <scenario>
 # --- run ------------------------------------------------------------------------------
 start="$(date +%s)"
 "$LAB_ROOT/scripts/fix.sh" --all >"$WORK/fix-start.log" 2>&1 || { tail -n 20 "$WORK/fix-start.log" >&2; die "could not start from a healthy lab"; }
+twice=0
+[[ "${1:-}" == --twice ]] && { twice=1; shift; (( $# )) || die "--twice needs the packs to build: healthy, or scenario names"; }
 names=("$@")
 (( ${#names[@]} )) || mapfile -t names < <(echo healthy; scenario_names)
-for n in "${names[@]}"; do capture "$n"; done
+differ=()
+for n in "${names[@]}"; do
+  capture "$n"
+  if (( twice )); then
+    if [[ "$n" == healthy ]]; then pid=healthy; else pid="$(pack_id "$n")"; fi
+    cp "$PACKS/$pid.json" "$WORK/first-$pid.json"
+    capture "$n"
+    python3 -I "$LAB_ROOT/tests/packs.py" compare "$WORK/first-$pid.json" "$PACKS/$pid.json" || differ+=("$n")
+  fi
+done
 "$LAB_ROOT/scripts/fix.sh" --all >"$WORK/fix-end.log" 2>&1 || die "could not end healthy"
 not_healthy="$("$LAB_ROOT/scripts/status.sh" | grep -cE '^  [a-z0-9-]+ +(broken|unknown) ' || true)"
 (( not_healthy == 0 )) || die "$not_healthy scenario(s) are not healthy at the end"
 python3 -I "$LAB_ROOT/tests/packs.py" validate "$PACKS" "$ANSWERS"
-ok "built ${#names[@]} pack(s) in $(( $(date +%s) - start )) s; every scenario healthy"
+(( ${#differ[@]} == 0 )) || die "two builds differ apart from times, durations, sizes and connection reuse: ${differ[*]}"
+ok "built ${#names[@]} pack(s)$( (( twice )) && echo ", each twice, the two agreeing apart from times, durations, sizes and connection reuse,") in $(( $(date +%s) - start )) s; every scenario healthy"
