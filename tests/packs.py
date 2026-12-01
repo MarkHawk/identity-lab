@@ -667,7 +667,9 @@ def build(raw_dir, common_dir, out_path):
         problems.append("a token or PEM block")
     left = [t for t in raw_date_tokens(login) if t in text]
     if left:
-        problems.append(f"{len(left)} unshifted date form(s)")
+        # the capture's own day in some form (not a secret): say which, and where
+        where = sorted({t["tool"] for t in tools for f in left for ln in t["lines"] if f in ln["text"]})
+        problems.append(f"{len(left)} unshifted date form(s) {sorted(left)} in {', '.join(where) or 'the pack fields'}")
     if common.get("unknown_new"):
         # one map for the whole build, so 203.0.113.N means the same address in every pack
         with open(f"{common_dir}/unknown-ips.json", "w") as fh:
