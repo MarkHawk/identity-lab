@@ -68,9 +68,11 @@ If you imported it earlier, remove it:
 | `frank` | frank@idlab.example | *none* | From LDAP, in no group, like carol. |
 | `heidi` | heidi@idlab.example | `lab-user` (LDAP group) | **From LDAP, with MFA over RADIUS.** She's in `cn=mfa-required,ou=radius`, so after her password the RADIUS server asks the NAS for a one-time code (Access-Challenge). Her authenticator is `HEIDI_TOTP_SECRET`; read a code with `scripts/authenticator.sh code heidi`. Through Keycloak she signs in with her password only. |
 | `grace` | grace@idlab.example | `lab-user` | **Multi-factor.** A Keycloak user with a TOTP authenticator enrolled, so after the password Keycloak asks for a one-time code. See [MFA](#mfa-graces-one-time-codes). |
+| `judy`, `kevin` | judy@idlab.example, kevin@idlab.example | `lab-user` | **Other staff.** Keycloak users whose ordinary logins are the evidence packs' background traffic. No scenario uses them. |
+| `laura`, `mike` | laura@idlab.example, mike@idlab.example | `lab-user` (LDAP group) | **Other staff, from LDAP**, for the same background traffic: laura through Keycloak, mike over RADIUS. |
 | `ivan` | ivan@idlab.example | `lab-user` | **A new starter.** A Keycloak user with no authenticator yet: at login, Keycloak asks him to set one up (the *Configure OTP* required action). The tests reset him before each login, so he enrols from scratch every time. |
 
-alice, bob, carol, grace and ivan live in Keycloak's own database. dave, erin, frank and heidi live in the directory under `ou=people,dc=idlab,dc=example`. Keycloak imports each one on their first login, and maps their LDAP groups (`ou=groups`) to the realm roles of the same name. So the claims look the same whichever kind of user signs in. In the admin console, federated users show a *Federation link* to `idlab-ldap`.
+alice, bob, carol, grace, ivan, judy and kevin live in Keycloak's own database. dave, erin, frank, heidi, laura and mike live in the directory under `ou=people,dc=idlab,dc=example`. Keycloak imports each one on their first login, and maps their LDAP groups (`ou=groups`) to the realm roles of the same name. So the claims look the same whichever kind of user signs in. In the admin console, federated users show a *Federation link* to `idlab-ldap`.
 
 Over RADIUS, only the directory users can log in, and heidi also needs a one-time code: FreeRADIUS reads the directory, not Keycloak, so alice, bob and carol get Access-Reject from the NAS.
 
@@ -255,9 +257,14 @@ The egress proxy scenarios 11 to 13 work the same way on Squid: one include file
 ```bash
 scripts/evidence-packs.sh             # healthy, then every scenario: break, capture, fix
 scripts/evidence-packs.sh <name>...   # only these (healthy, or scenario names)
+scripts/evidence-packs.sh --twice <name>...   # build each twice, and check the two agree
 ```
 
-A full build breaks and fixes every scenario in turn and takes about 15 minutes; the lab ends healthy. After any change to the builder or the redaction, rebuild all 29, so every pack comes from the same builder.
+A full build breaks and fixes every scenario in turn and takes about 25 minutes; the lab ends healthy. After any change to the builder or the redaction, rebuild all 29, so every pack comes from the same builder.
+
+While each pack is captured, other staff (judy, kevin, laura, mike, and a second partner system with its own client certificate) sign in through every route the scenario leaves working, in a fixed order, so a rebuilt pack has the same lines as before. The builder adds those users to a running lab if they're missing, and `scripts/setup.sh` issues the partner's certificate. [FORMAT.md](../evidence-packs/FORMAT.md#background-traffic) has the details.
+
+The builder stops if `docker compose logs --since` returns nothing for a service whose latest line it can see. Docker 29.10 did that for containers created before a daemon restart, which left their logs empty in every pack. Recreate the services it names with `docker compose up -d --force-recreate --no-deps <services>`, then build again.
 
 ## Tests
 
@@ -267,7 +274,7 @@ scripts/test.sh --fresh    # also delete the volumes first (Keycloak database, d
 scripts/test.sh --down     # stop the lab afterwards
 ```
 
-The 401 checks cover:
+The 402 checks cover:
 
 - container health, the OIDC issuer directly and through the proxy, the apps over TLS verified against the lab CA (directly, through the reverse proxy, and the egress proxy's OIDC app), and an `ldapwhoami` bind as Keycloak's service account over LDAPS
 - that the OIDC app behind the egress proxy has no route to Keycloak without it

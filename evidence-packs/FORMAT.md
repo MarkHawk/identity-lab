@@ -15,6 +15,7 @@ Build them all with:
 ```bash
 scripts/evidence-packs.sh             # healthy, then every scenario: break, capture, fix
 scripts/evidence-packs.sh <name>...   # only these (healthy, or scenario names)
+scripts/evidence-packs.sh --twice <name>...   # build each twice, and check the two agree (below)
 ```
 
 The lab ends healthy. Raw captures stay in a 0700 folder outside the repository and are deleted when the script ends.
@@ -36,6 +37,15 @@ An answer key:
 ```
 
 `summary` is the scenario's `SCENARIO_SUMMARY`; `fix.first_step` is the first step of the runbook's *Fix* section.
+
+The four egress scenarios' keys also have `failure_stage`, where the OIDC app behind the egress proxy fails:
+
+| `failure_stage` | Scenarios | What the pack shows |
+|---|---|---|
+| `discovery` | `proxy-bypass`, `proxy-policy-block`, `proxy-tls-interception` | The app can't fetch Keycloak's discovery document when **Log in** is clicked: a 502 on `/login`, before the browser reaches Keycloak |
+| `token exchange` | `proxy-auth-required` | The browser signs in at Keycloak; back at `/auth/callback`, the app can't redeem the code: a 502 there |
+
+The app keeps discovery in memory for as long as it runs, so the stage depends on its history. The builder restarts it before every pack, outside the window, and for `proxy-auth-required` then signs one background user in through it (also outside the window), so it has discovery cached when the break comes. The builder reads the stage from the app's log and stops if it isn't the one in this table.
 
 ## A pack
 
@@ -104,6 +114,25 @@ Applied to each line after redaction (`tests/packs.py`, `severity()`), in this o
    - `warning`: `WARN`, warning, timed out, timeout, retry, a clock offset from 60 s to 99 s
    - `normal`: everything else
 
+### Background traffic
+
+While a pack is captured, other staff sign in as well, so the logs read like a working day and the affected user's lines sit among ordinary ones. After the break and before the affected user's login, `tests/background.py` signs them in through every route, in this order, one login each:
+
+| Route | Who |
+|---|---|
+| SAML app, direct and through the reverse proxy | judy, kevin |
+| OIDC app: direct, through the reverse proxy, the edge copy, the egress copy | kevin, judy, kevin, judy |
+| The API, called by the direct OIDC app | judy |
+| The mutual-TLS route | a second partner system, `CN=warehouse-sync`, with its own certificate |
+| A directory user through Keycloak's LDAP federation (direct OIDC app; or the SAML app, or the proxied OIDC app, if the scenario breaks it) | laura |
+| RADIUS, from the NAS | mike |
+
+judy and kevin are Keycloak users, laura and mike directory users; none has MFA, and none is a scenario's own user. They use the same browser as the affected user, so they show the same user agent. Their logins must succeed: a route the scenario breaks for everyone is left out (the builder's `BG_SKIP`), and the build stops if one of them fails. Under `proxy-rate-limit` every route through Keycloak on `:8183` is left out: every browser reaches the proxy from one address, which is what `kc_login` counts. The background run records no tokens and saves no browser evidence, so the token inspector and the browser tools are always the affected user's; its cookie values still go to the leak checks, and its log lines go through the same redaction, placeholders and probe checks as the rest.
+
+The sequence is fixed, not timed, so the same pack gets the same lines, and the same `<id-N>` numbers, on every build. `--twice` builds a pack twice and compares the two (`tests/packs.py compare`): each tool must hold the same lines once times, durations and response sizes are masked. The order of lines may differ, since a request's stdout and stderr lines can arrive either way round; any change that moved an `<id-N>` shows up as a different line. slapd's and Squid's logs are reported but not failed: they vary with connection reuse (Keycloak's LDAP connection pool; the egress app's kept-alive tunnels, which Squid logs when they close).
+
+A log stays `(nothing logged in this window)` only when its service genuinely receives nothing, such as Squid under `proxy-bypass`, which sends the app's calls around it.
+
 ### What is left out of the logs
 
 **The lab's own state detection never runs inside a pack's window.** `scripts/break.sh` checks a scenario's state before and after breaking it, and each scenario's check probes different things (status requests with the user agent `idlab-status`, `curl` requests to a proxy or the API, LDAP connection tests, ...), which could hint at the answer. So the builder calls the scenario's break directly, takes its "after" snapshot with read-only Admin API calls (by user IDs looked up beforehand, so Keycloak doesn't query LDAP), and checks the scenario is broken only once the window has closed. `scripts/test.sh` checks that no pack holds a recognisable probe (`idlab-status` or a `curl` user agent). Background the lab makes anyway, such as Keycloak's directory sync, stays.
@@ -120,12 +149,13 @@ Every line goes through, in order:
    - Each container's address becomes a fixed address in `192.0.2.0/24`, one for each service and network, in the compose file's order; each network's gateway (the host, as that network sees it) one in `198.51.100.0/24`, and the host's own addresses `198.51.100.250` upwards; any other address `203.0.113.N`, from one map for the whole build. Loopback (`127.0.0.0/8`, including Docker's DNS at `127.0.0.11`) stays as it is.
    - Container IDs and names become service names; the repository's path `/srv/identity-lab`; the host's name `lab-host`; a home folder `/home/user`.
    - Keycloak's user, client, component and realm IDs become `<user:alice>`, `<client:oidc-rp>`, `<component:idlab-ldap>`, `<realm:idlab>`; any other ID (sessions, codes, `jti`, `sid`, entry UUIDs, SAML request IDs) `<id-N>`, the same value getting the same N within a pack, so "the same session as before" still shows.
+   - Numbers that change with every build and mean nothing are renumbered within the pack, in order of first appearance, so the same event gives the same line: nginx's worker pid (`31#31`, `32#32`; the master's `1#1` stays), connection (`*1`, `*2`) and temporary file numbers; Squid's `conn11`, `conn12`; slapd's thread addresses, connection numbers (from `conn=1001`), clients' source ports (from 40001) and the operation numbers of a connection opened before the window (from `op=1`, the gaps kept); FreeRADIUS's request numbers (from `(0)`). Keycloak's thread is named from what the line is about (its logger, event type, client and error), since which of the pool's threads served a request is chance.
 3. **Time** (below).
 
 Then the build refuses to write a pack that still holds a secret, a cookie value, a token, a PEM block or one of the capture's own dates. `scripts/test.sh` scans every committed pack and answer key again with the lab's leak patterns, and also for a private address, a home folder, and the host user's or host's name, matched as whole words.
 
 ## Time
 
-Each pack's times all move by one amount, chosen so that its failing login starts at `2026-06-14T02:14:00Z`. Every format the lab's tools print moves by exactly that amount: ISO 8601 (with `T` or a space, with fractions or Keycloak's `,ms`), `YYYY/MM/DD HH:MM:SS` (nginx's error log, Squid), nginx and Apache access log time, Java's `Date.toString()` (Keycloak's key manager), a bare `YYYYMMDDHHMMSS` (in a key's name), `ctime` (FreeRADIUS), openssl's dates, LDAP's generalised time, slapd's hexadecimal epoch, and epoch seconds and milliseconds (token claims, Squid, Keycloak's admin API). A weekday next to a date is recomputed. A date with no time moves by whole days.
+Each pack's times all move by one amount, chosen so that its failing login starts at `2026-06-14T02:14:00Z`. Every format the lab's tools print moves by exactly that amount: ISO 8601 (with `T` or a space, with fractions or Keycloak's `,ms`), `YYYY/MM/DD HH:MM:SS` (nginx's error log, Squid), nginx and Apache access log time, Java's `Date.toString()` (Keycloak's key manager), a bare `YYYYMMDDHHMMSS` (in a key's name), `ctime` (FreeRADIUS), openssl's dates, LDAP's generalised time, slapd's hexadecimal epoch, and epoch seconds and milliseconds (token claims, Squid, Keycloak's admin API; Squid's fractional seconds move by the exact amount, so they stay level with the line's Docker time). A weekday next to a date is recomputed. A date with no time moves by whole days.
 
 So every relationship stays as it was observed: a container's clock offset from the host, how long before the login a certificate expired, a token's lifetime. Statements relative to the login ("expired, 86400 s (1.0 d) before the login", "offset +600 s") are computed from the raw times before the shift, and `scripts/test.sh` recomputes them from the shifted times for the clock and certificate scenarios and the healthy pack, and checks they agree. It also checks that every timestamp in every log is within a day of the login, so a format the shifter didn't know can't slip through.

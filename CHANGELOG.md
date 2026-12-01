@@ -2,6 +2,24 @@
 
 What each phase added, and why an existing lab needs `scripts/setup.sh` then `scripts/test.sh --fresh` after it. See [Upgrading an existing lab](docs/operating.md#upgrading-an-existing-lab).
 
+## Evidence packs: background traffic, stable ids, egress stages (2026-12-01)
+
+**Added:**
+
+- Background staff: judy and kevin (Keycloak) and laura and mike (directory), all `lab-user`, no MFA, and a second partner system (`CN=warehouse-sync`) with its own mTLS client certificate in `.state/mtls-background/`. No scenario uses them.
+- `tests/background.py`: a fixed sequence of ordinary logins, one per route. `scripts/evidence-packs.sh` runs it after each break and before the affected user's login, leaving out the routes the scenario breaks for everyone, so every service's log has lines unless it genuinely receives nothing.
+- `failure_stage` in the four egress scenarios' answer keys: `token exchange` for `proxy-auth-required`, `discovery` for the other three. The builder restarts the egress app before every pack; for `proxy-auth-required` it then signs one background user in, so discovery is cached when the break comes.
+- `scripts/evidence-packs.sh --twice` and `tests/packs.py compare`: build a pack twice and check the two agree apart from times, durations, response sizes and connection reuse.
+- A test check that each egress answer key has a valid `failure_stage`; 402 checks in all.
+
+**Changed:**
+
+- `tests/packs.py` renumbers per-build values that mean nothing (nginx pids, connections and temporary files; Squid connections; slapd threads, connections, ports and operations; FreeRADIUS request numbers), and names Keycloak's threads from the event, so the same event gives the same line on every build. Squid's fractional epoch is shifted exactly.
+- The builder refuses to run when `docker compose logs --since` misses a service's latest line (seen with Docker 29.10 on containers created before a daemon restart).
+- All 29 packs rebuilt.
+
+**Why the upgrade steps:** `scripts/setup.sh` issues the second partner certificate and copies it to `.state/mtls-background/`, which the tests container mounts. No `--fresh`: the builder adds the four users to a running lab if they're missing.
+
 ## Scenarios 25 and 26: browser-side faults (2026-11-24)
 
 **Added:**
