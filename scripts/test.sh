@@ -161,8 +161,8 @@ radius_forged_state() {
 # and code arrive on stdin, never on a command line, so they aren't logged.
 # The regression test for rlm_totp in FreeRADIUS 3.2.4 to 3.2.10, which could
 # accept a spent code again; fixed upstream on the v3.2.x branch in commit
-# 3e3f261, not yet in a release (v4 isn't affected). It passes because the
-# lab records spent codes itself (radius/mods/cache), whatever rlm_totp does.
+# 3e3f261 (with the subsequent fbebb1ac correction). The lab also records
+# spent codes itself (radius/mods/cache) for the full acceptance window.
 # shellcheck disable=SC2329  # invoked indirectly: check "<name>" radius_replay_concurrent
 radius_replay_concurrent() {
   local code out acc valid
@@ -211,6 +211,18 @@ echo "accepted:$acc valid:$valid"
   [ "${valid:-0}" -ge 20 ] || { echo "inconclusive: only ${valid:-0} replays got a reply"; return 1; }
   [ "${acc:-1}" -eq 0 ] || { echo "a spent code was accepted again: $acc of $valid replays"; return 1; }
   echo "all $valid replays refused"
+}
+# Exercise the upstream dedup expiry path as well as replay rejection.
+# Each fresh login must succeed on the first attempt; no retry masks a hang.
+# Waiting beyond the 30s internal dedup lifetime makes a later successful
+# authentication exercise eviction of previously accepted entries.
+# shellcheck disable=SC2329  # invoked indirectly by check
+radius_mfa_across_expiry() {
+  radius_mfa new "nas: Access-Accept" || return 1
+  radius_mfa again "nas: Access-Reject" || return 1
+  sleep 31
+  radius_mfa new "nas: Access-Accept" || return 1
+  radius_mfa again "nas: Access-Reject" || return 1
 }
 # radius_tampered <strip-ma|bad-ma> -- heidi's login through
 # tests/radius-tamper.pl, which removes or changes the Access-Challenge's
@@ -929,6 +941,7 @@ check "radius mfa: heidi's password gets an Access-Challenge, with Message-Authe
 check "radius mfa: the server's log shows the challenge" log_has "$since" radius 'Auth: Challenge sent: \[heidi\]'
 check "radius mfa: rlm_totp refuses the same code a second time: Access-Reject" radius_mfa again "nas: Access-Reject"
 check "radius mfa: a one-time code can't be replayed under concurrent load" radius_replay_concurrent
+check "radius mfa: fresh logins and replay rejection across dedup expiry" radius_mfa_across_expiry
 check "radius mfa: a wrong code: Access-Reject" radius_mfa wrong "nas: Access-Reject"
 check "radius mfa: a State the server never issued is refused, even with a valid code" radius_forged_state
 check "radius mfa: the NAS discards a challenge without Message-Authenticator, and never answers it" radius_tampered strip-ma
