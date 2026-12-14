@@ -2,6 +2,13 @@
 
 What each phase added, and why an existing lab needs `scripts/setup.sh` then `scripts/test.sh --fresh` after it. See [Upgrading an existing lab](docs/operating.md#upgrading-an-existing-lab).
 
+## FreeRADIUS TOTP stability (2026-12-14)
+
+- Build the RADIUS server from upstream commit `fbebb1acb89b01ef91d198afc1384b91d3f1bf40`, which includes the original dedup memory-lifetime correction (`3e3f261`) and the follow-up allocator correction (`fbebb1ac`, upstream issue #6023). The unpatched 3.2.11 release is not used.
+- Retain the lab's challenge-state validation, Message-Authenticator checks and 90-second spent-code cache. The NAS client remains on its existing pinned image.
+- Add a regression check requiring fresh MFA logins and replay rejection before and after the internal dedup expiry interval. No authentication retry or weakened assertion is introduced.
+- Allow additional CI build time for compiling FreeRADIUS packages. Rebuild the radius image when upgrading.
+
 ## Evidence packs: background traffic, stable ids, egress stages (2026-12-01)
 
 **Added:**
